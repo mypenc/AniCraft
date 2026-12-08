@@ -63,7 +63,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## This repository
 <!-- craft-agents:end -->
 
-AniCraft is an open-source, native, clean-room 2D animation studio in Rust only (egui/eframe UI). The product name is written **AniCraft**; machine names are lowercase (`anicraft-*`). The design is in `docs/`: ADRs in `docs/adr/`, UI guidelines, the backlog and status in `docs/roadmap.md` (a guideline, not a timeline: ADR 0125), and parity in `docs/parity.md`.
+AniCraft is an open-source, native, clean-room 2D animation studio in Rust only (egui/eframe UI). The product name is written **AniCraft**; machine names are lowercase (`anicraft-*`). The design is in `docs/`: ADRs in `docs/adr/`, UI guidelines, the backlog and status in `docs/roadmap.md` (a guideline, not a timeline: ADR 0125), and parity in `docs/parity.md`. Its **Headless** column ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)) says what the CLI and MCP server reach: empty is `unknown`; `no (<reach>)`/`partial (<reach>)` with `window`, `os` or `engine-gap` (a `partial` row's notes say which part works); `yes` only for a row that cites a registry command id, never otherwise. Keep the count line under the summary in step.
 
 ## Workspace map
 
@@ -74,11 +74,14 @@ crates/plugins  L0  Sandboxed WebAssembly plug-ins: wasmi host, ABI v1, limits (
 crates/audio    L0  WAV, Ogg Vorbis and MP3 decoding, mixing, resampling, peaks (ADR 0020)
 crates/actions  L0  Timeline action IR, button events, frame scripts (ADR 0024)
 crates/guide    L0  docs/guide as a bundled HTML book, with link checks (ADR 0069)
+crates/flamedia L0  Animate's bitmap and sound payloads, shared by xfl and fla
 crates/doc      L1  Document model, easing, timeline evaluation, player, sample scene
 crates/text     L1  System fonts, shaping, line layout into outlines (ADR 0012)
 crates/render   L2  CPU oracle renderer (coverage, paints, strokes, PNG)
 crates/xfl      L2  XFL/FLA import with its own XML and zip readers (ADR 0009)
 crates/svg      L2  SVG import; clips and masks become mask layers
+crates/fla      L2  Legacy Flash 8–CS4 .fla import, its container read by craft-cfb (ADR 0120)
+crates/lottie   L2  Lottie and dotLottie import into layers, symbols and motion tweens (ADR 0146)
 crates/engine   L3  Session, undo, command registry, .anicraft format
 crates/gpu      L3  wgpu stage renderer, the default (ADR 0019, 0029, 0032)
 crates/cli      L4  anicraft-cli, including serve and mcp
@@ -97,6 +100,7 @@ A crate depends only on lower layers; nothing below `src/` uses egui, eframe or 
 - `unsafe_code = "forbid"`: no workspace module allows `unsafe`. The plug-in SDK in `examples/plugins/sdk` is outside the workspace and uses it for WebAssembly host calls.
 - `deny.toml` is the dependency policy (permissive licences; craft-libs, pinned by `rev`, is the one Git source). Assets get an `ATTRIBUTION.md` row with licence text in `licenses/`; fonts come from craft-fonts via `CRAFT_FONTS_DIR`. Legal notes: `docs/legal/compliance.md`.
 - `scripts/git-hooks` refuses commits on `main` (`git config core.hooksPath scripts/git-hooks`). Branches are `feat/`, `fix/`, `docs/` or `m<N>/<topic>`; subjects use conventional prefixes (`feat(render): ...`), and milestone work ends with `(M5)`. Credits: `AUTHORS.md`.
+- Test corpora: hand-written XFL in `crates/xfl/tests/corpus/` (ADR 0035); third-party `.fla` files pinned by URL and sha256 in `crates/fla/tests/corpus.tsv` (`scripts/fetch-fla-corpus.sh`, `ANICRAFT_FLA_CORPUS`); files made in Animate by a committed script in storytold/anicraft-corpus. Contributing to them: `docs/development.md` > Test corpora.
 - Build footprint (one `target/`, incremental off): `docs/development.md`.
 
 ## Checks

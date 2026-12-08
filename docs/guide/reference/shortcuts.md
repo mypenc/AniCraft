@@ -21,6 +21,7 @@ This page is generated from the editor's shortcut map, so it always matches the 
 |---|---|---|
 | Selection | V | V |
 | Subselection | A | A |
+| Lasso | L | L |
 | Free Transform | Q | Q |
 | Asset Warp | Shift+Q | ⇧Q |
 | Gradient Transform | F | F |
@@ -81,6 +82,7 @@ This page is generated from the editor's shortcut map, so it always matches the 
 |---|---|---|
 | Snapping › Snap to Objects | Ctrl+Shift+/, Ctrl+Shift+? | ⇧⌘/, ⇧⌘? |
 | Rulers | Ctrl+Alt+Shift+R | ⌥⇧⌘R |
+| Hide Edges | Ctrl+Shift+E | ⇧⌘E |
 | Grid › Show Grid | Ctrl+' | ⌘' |
 | Grid › Snap to Grid | Ctrl+Shift+' | ⇧⌘' |
 | Grid › Edit Grid… | Ctrl+Alt+G | ⌥⌘G |
@@ -128,6 +130,7 @@ This page is generated from the editor's shortcut map, so it always matches the 
 | Timeline › Keyframe | F6 | F6 |
 | Timeline › Blank Keyframe | F7 | F7 |
 | Timeline › Clear Keyframe | Shift+F6 | ⇧F6 |
+| New Symbol… | Ctrl+F8 | ⌘F8 |
 
 ## Modify
 
@@ -146,12 +149,15 @@ This page is generated from the editor's shortcut map, so it always matches the 
 | Transform › Rotate 90° CW | Ctrl+Shift+9 | ⇧⌘9 |
 | Transform › Rotate 90° CCW | Ctrl+Shift+7 | ⇧⌘7 |
 | Transform › Remove Transform | Ctrl+Shift+Z | ⇧⌘Z |
+| Timeline › Distribute to Layers | Ctrl+Shift+D | ⇧⌘D |
 | Align › Left | Ctrl+Alt+1 | ⌥⌘1 |
 | Align › Horizontal Center | Ctrl+Alt+2 | ⌥⌘2 |
 | Align › Right | Ctrl+Alt+3 | ⌥⌘3 |
 | Align › Top | Ctrl+Alt+4 | ⌥⌘4 |
 | Align › Vertical Center | Ctrl+Alt+5 | ⌥⌘5 |
 | Align › Bottom | Ctrl+Alt+6 | ⌥⌘6 |
+| Shape › Advanced Smooth… | Ctrl+Alt+Shift+M | ⌥⇧⌘M |
+| Shape › Advanced Straighten… | Ctrl+Alt+Shift+N | ⌥⇧⌘N |
 
 ## Control
 
@@ -159,6 +165,8 @@ This page is generated from the editor's shortcut map, so it always matches the 
 |---|---|---|
 | Next Frame | . | . |
 | Previous Frame | , | , |
+| Previous Keyframe | Alt+, | ⌥, |
+| Next Keyframe | Alt+. | ⌥. |
 | Go to First Frame | Home, Shift+, | Home, ⇧, |
 | Go to Last Frame | End, Shift+. | End, ⇧. |
 | Previous Scene | Shift+PageUp | ⇧PageUp |

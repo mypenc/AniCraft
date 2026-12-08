@@ -228,14 +228,14 @@ Agent and contributor rules (clean room, the asset policy, no panics in shipped 
 [`docs/requirements.md`](docs/requirements.md) has the scope, [`docs/architecture.md`](docs/architecture.md) the design,
 [`docs/product-principles.md`](docs/product-principles.md) the design and user experience principles,
 [`docs/accessibility.md`](docs/accessibility.md) keyboard, screen-reader, high-contrast and scaling support, and
-[`docs/development.md`](docs/development.md) the setup, testing and build hygiene. Every bundled asset is listed
+[`docs/development.md`](docs/development.md) the setup, testing, [test corpora and how to contribute files to them](docs/development.md#test-corpora), and build hygiene. Every bundled asset is listed
 with its licence in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 
 ## Downloads
 
 **New to AniCraft?** Download it from the [AniCraft page on getartcraft.com](https://getartcraft.com/apps/anicraft). That's the easiest way to install it.
 
-**Want a specific build or format?** On GitHub, the [latest release](https://github.com/storytold/anicraft/releases/latest) has every build listed below, and [all releases](https://github.com/storytold/anicraft/releases) has earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
+**Want a specific build or format?** On GitHub, the [latest release](https://github.com/storytold/anicraft/releases/latest) has the desktop packages listed below. Browse [all releases](https://github.com/storytold/anicraft/releases) for earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
 
 ### Windows
 
@@ -243,7 +243,6 @@ with its licence in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 |---|---|---|
 | x64 (64-bit Intel/AMD) | `anicraft-<ver>-windows-x64.msi` | `anicraft-<ver>-windows-x64-portable.zip` |
 | arm64 (Snapdragon and other ARM PCs) | `anicraft-<ver>-windows-arm64.msi` | `anicraft-<ver>-windows-arm64-portable.zip` |
-| x86 (32-bit) | `anicraft-<ver>-windows-x86.msi` | `anicraft-<ver>-windows-x86-portable.zip` |
 
 Installers and executables are code-signed.
 
@@ -262,15 +261,21 @@ Installers and executables are code-signed.
 | Flatpak | `anicraft-<ver>-linux-x86_64.flatpak` | `anicraft-<ver>-linux-aarch64.flatpak` | Sandboxed; `flatpak install --user <file>` |
 | Debian/Ubuntu | `anicraft-<ver>-linux-x86_64.deb` | `anicraft-<ver>-linux-aarch64.deb` | |
 | Fedora/RHEL/openSUSE | `anicraft-<ver>-linux-x86_64.rpm` | `anicraft-<ver>-linux-aarch64.rpm` | |
+| Arch Linux | `anicraft-<ver>-linux-x86_64.pkg.tar.zst` | `anicraft-<ver>-linux-aarch64.pkg.tar.zst` | |
 | Tarball | `anicraft-<ver>-linux-x86_64.tar.gz` | `anicraft-<ver>-linux-aarch64.tar.gz` | Unpack anywhere |
 
-RISC-V (riscv64): `anicraft-<ver>-linux-riscv64.tar.gz`, a tarball only.
+RISC-V (riscv64) packages are `anicraft-<ver>-linux-riscv64.deb`,
+`anicraft-<ver>-linux-riscv64.rpm`, and `anicraft-<ver>-linux-riscv64.tar.gz`.
 
 ### FreeBSD
+
+Prebuilt FreeBSD archives require FreeBSD 15.1 or later. They are built against
+FreeBSD 15.1-STABLE; older FreeBSD releases are not supported by these binaries.
 
 | Build | File |
 |---|---|
 | x86_64 | `anicraft-<ver>-freebsd-x86_64.tar.gz` |
+| aarch64 (ARM64) | `anicraft-<ver>-freebsd-aarch64.tar.gz` |
 
 ### Web (WebAssembly)
 

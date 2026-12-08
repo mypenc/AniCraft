@@ -15,7 +15,7 @@ use crate::a11y::{self, Named};
 use crate::app::App;
 use crate::theme::{T, Type, text, to_color32, with_type};
 use anicraft_engine::doc::{ElementKind, GradientStop, MAX_FOCAL, MAX_GRADIENT_STOPS, Paint, Rgba, Spread, ramp_at};
-use egui::{Id, Key, Rect, Response, Sense, Stroke, StrokeKind, WidgetType, pos2, vec2};
+use egui::{Id, Key, Rect, Response, Sense, Stroke, StrokeKind, Role, pos2, vec2};
 use serde_json::{Value, json};
 
 /// How far (screen points) a stop dragged off the bar must go to be removed.
@@ -127,7 +127,7 @@ fn paint_preview(p: &egui::Painter, r: Rect, paint: Option<&Paint>) {
 pub fn swatch(ui: &mut egui::Ui, paint: Option<&Paint>, bitmaps: &[(u64, String)]) -> (Response, Option<FillEdit>) {
     let size = ui.spacing().interact_size;
     let (rect, mut resp) = ui.allocate_exact_size(size, Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::new(WidgetType::ColorButton));
+    resp.widget_info(|| egui::WidgetInfo::new(Role::ColorWell));
     let popup = resp.id.with("colour_popup");
     let open = egui::Popup::is_id_open(ui.ctx(), popup);
     if ui.is_rect_visible(rect) {
@@ -149,12 +149,10 @@ pub fn popup_for(ui: &egui::Ui, anchor: &Response, popup: Id, paint: Option<&Pai
     }
     let mut edit = None;
     // A click on the stage while this is open picks a colour there (the picker's eyedropper).
-    let shown = egui::Popup::menu(anchor).id(popup).close_behavior(crate::colour::close_behavior(ui.ctx())).show(|ui| {
+    egui::Popup::menu(anchor).id(popup).close_behavior(crate::colour::close_behavior(ui.ctx())).show(|ui| {
+        crate::colour::name_popup(ui, tr!("Fill colour picker"));
         edit = fill_picker(ui, popup, paint, bitmaps);
     });
-    if let Some(r) = shown {
-        crate::colour::name_popup(&r.response, tr!("Fill colour picker"));
-    }
     edit
 }
 
@@ -213,7 +211,7 @@ pub fn fill_picker(ui: &mut egui::Ui, popup: Id, paint: Option<&Paint>, bitmaps:
         }
         Some(Paint::Solid(c)) => {
             let mut px = bytes(*c);
-            crate::colour::picker(ui, popup, &mut px, true, None).then_some(FillEdit::Solid(px))
+            crate::colour::picker(ui, popup, &mut px, true, None, true).then_some(FillEdit::Solid(px))
         }
         Some(Paint::Linear { stops, spread, linear_rgb, .. }) => gradient(ui, popup, stops, *spread, *linear_rgb, None),
         Some(Paint::Radial { stops, spread, linear_rgb, focal, .. }) => gradient(ui, popup, stops, *spread, *linear_rgb, Some(*focal)),
@@ -261,7 +259,7 @@ fn gradient_swatches(ui: &mut egui::Ui, paint: Option<&Paint>) -> Option<FillEdi
                 let edge = if on { Stroke::new(2.0, T.accent) } else if resp.hovered() { Stroke::new(1.5, T.selection) } else { Stroke::new(1.0, T.border) };
                 ui.painter().rect_stroke(r, 0.0, edge, StrokeKind::Outside);
                 let name = crate::swatches_panel::describe(&sw.paint, &sw.name);
-                a11y::control(ui, &resp, WidgetType::Button, &tr!("Gradient swatch: {name}", name = name.as_str()), Some(on));
+                a11y::control(ui, &resp, Role::Button, &tr!("Gradient swatch: {name}", name = name.as_str()), Some(on));
                 if resp.on_hover_text(name).clicked() {
                     out = Some(FillEdit::Set { label: tr_noop!("Fill"), live: false, params: crate::swatches_panel::fill_params(&sw.paint) });
                 }
@@ -275,7 +273,21 @@ fn gradient_swatches(ui: &mut egui::Ui, paint: Option<&Paint>) -> Option<FillEdi
 /// A gradient: overflow, Linear RGB and the focal point, the stop bar, the picked stop's
 /// position, and the colour picker for its colour.
 fn gradient(ui: &mut egui::Ui, popup: Id, stops: &[GradientStop], spread: Spread, linear_rgb: bool, focal: Option<f32>) -> Option<FillEdit> {
-    let set = |label: &'static str, live: bool, params: Value| Some(FillEdit::Set { label, live, params });
+    // Every edit names the whole gradient shown, not only the part that changed: the fill
+    // swatch then becomes this gradient too (as the reference app's Color panel sets the tool's
+    // fill), instead of a white-to-black one of the same kind when the swatch held a solid
+    // colour while a gradient was selected (#626).
+    let kind = if focal.is_some() { "radial" } else { "linear" };
+    let set = |label: &'static str, live: bool, params: Value| {
+        let mut all = json!({"type": kind, "stops": stops_json(stops), "spread": spread.key(), "linear_rgb": linear_rgb});
+        if let (Some(f), Some(o)) = (focal, all.as_object_mut()) {
+            o.insert("focal".into(), json!(f));
+        }
+        if let (Some(o), Some(changed)) = (all.as_object_mut(), params.as_object()) {
+            o.extend(changed.clone());
+        }
+        Some(FillEdit::Set { label, live, params: all })
+    };
     let mut out = None;
     let mut sp = spread;
     ui.horizontal(|ui| {
@@ -289,12 +301,12 @@ fn gradient(ui: &mut egui::Ui, popup: Id, stops: &[GradientStop], spread: Spread
         }
     });
     if sp != spread {
-        out = set(tr_noop!("Overflow"), false, json!({"spread": sp.key()}));
+        out = set(tr_noop!("Overflow"), false, json!({"type": kind, "spread": sp.key()}));
     }
     ui.horizontal(|ui| {
         let mut lin = linear_rgb;
         if crate::theme::checkbox(ui, &mut lin, tr!("Linear RGB")).on_hover_text(tr!("Mix the colours in linear light: brighter, more even blends")).changed() {
-            out = set(tr_noop!("Linear RGB"), false, json!({"linear_rgb": lin}));
+            out = set(tr_noop!("Linear RGB"), false, json!({"type": kind, "linear_rgb": lin}));
         }
         if let Some(f) = focal {
             ui.add_space(8.0);
@@ -303,14 +315,14 @@ fn gradient(ui: &mut egui::Ui, popup: Id, stops: &[GradientStop], spread: Spread
             let lim = MAX_FOCAL * 100.0;
             let r = with_type(ui, Type::Data, |ui| ui.add(egui::DragValue::new(&mut pct).suffix(" %").speed(0.5).range(-lim..=lim).max_decimals(0)));
             if r.named(tr!("Focal point")).on_hover_text(tr!("Where the ramp starts, from the centre along the gradient's axis (drag the triangle with the Gradient Transform tool)")).changed() {
-                out = set(tr_noop!("Focal point"), true, json!({"focal": (pct / 100.0).clamp(-MAX_FOCAL, MAX_FOCAL)}));
+                out = set(tr_noop!("Focal point"), true, json!({"type": kind, "focal": (pct / 100.0).clamp(-MAX_FOCAL, MAX_FOCAL)}));
             }
         }
     });
     ui.add_space(4.0);
     let mut edited = stops.to_vec();
     if let Some((label, live)) = stop_bar(ui, popup, &mut edited) {
-        out = set(label, live, json!({"stops": stops_json(&edited)}));
+        out = set(label, live, json!({"type": kind, "stops": stops_json(&edited)}));
     }
     out
 }
@@ -367,7 +379,7 @@ fn stop_bar(ui: &mut egui::Ui, popup: Id, stops: &mut Vec<GradientStop>) -> Opti
     let can_remove = stops.len() > 2;
     let w = BAR_WIDTH;
     let (strip, resp) = ui.allocate_exact_size(vec2(w, 18.0), Sense::click());
-    a11y::control(ui, &resp, WidgetType::Button, tr!("Gradient: add a colour stop"), None);
+    a11y::control(ui, &resp, Role::Button, tr!("Gradient: add a colour stop"), None);
     let resp = resp.on_hover_text(tr!("Click to add a colour stop. Drag a stop to move it, or off the bar to remove it. With a stop focused, the arrow keys move it and Delete removes it."));
     let p = ui.painter();
     // A checkerboard under the ramp shows its opacity.
@@ -406,7 +418,7 @@ fn stop_bar(ui: &mut egui::Ui, popup: Id, stops: &mut Vec<GradientStop>) -> Opti
         let r = ui.interact(hit, popup.with(("fill_stop_marker", i)), Sense::click_and_drag());
         let at = format!("{:.0}", off * 100.0);
         let alpha = stops.get(i).map(|s| format!("{:.0}", s.color.sanitized().a * 100.0)).unwrap_or_else(|| "100".into());
-        a11y::control(ui, &r, WidgetType::Button, &tr!("Colour stop {stop} of {count} at {at}%, alpha {alpha}%", stop = i + 1, count = count, at = at, alpha = alpha), Some(i == sel));
+        a11y::control(ui, &r, Role::Button, &tr!("Colour stop {stop} of {count} at {at}%, alpha {alpha}%", stop = i + 1, count = count, at = at, alpha = alpha), Some(i == sel));
         if r.clicked() || r.drag_started() || r.gained_focus() {
             sel = i;
         }
@@ -490,7 +502,7 @@ fn stop_bar(ui: &mut egui::Ui, popup: Id, stops: &mut Vec<GradientStop>) -> Opti
         });
         ui.add_space(4.0);
         let mut px = bytes(st.color);
-        if crate::colour::picker(ui, popup.with(("stop", sel)), &mut px, true, None) {
+        if crate::colour::picker(ui, popup.with(("stop", sel)), &mut px, true, None, false) {
             st.color = from_bytes(px);
             changed = Some((tr_noop!("Colour stop"), true));
         }
@@ -558,7 +570,7 @@ mod tests {
     fn picker_once(paint: Option<&Paint>, bitmaps: &[(u64, String)]) -> Option<FillEdit> {
         let ctx = egui::Context::default();
         let mut edit = Some(FillEdit::None(false));
-        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| edit = fill_picker(ui, Id::new("test_fill"), paint, bitmaps));
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| edit = fill_picker(ui, Id::unique("test_fill"), paint, bitmaps));
         out.textures_delta.clear();
         edit
     }
@@ -642,5 +654,93 @@ mod tests {
             labels = out.platform_output.accesskit_update.map(|u| u.nodes.into_iter().filter_map(|(_, n)| n.label().map(str::to_string)).collect::<Vec<_>>().join("\n")).unwrap_or_default();
         }
         assert!(labels.contains("Alpha"), "the fill picker has no Alpha control:\n{labels}");
+    }
+
+    /// Adding a stop (or changing an option) on a selected radial fill keeps it radial even when
+    /// the tool's fill swatch holds a solid colour (#626).
+    #[test]
+    fn adding_a_stop_to_a_selected_radial_fill_keeps_it_radial() {
+        use anicraft_engine::doc::{ColorEffect, Element, ElementId, Shape};
+        use anicraft_engine::geom::{Affine, Path};
+        use egui::accesskit::{Node, TreeUpdate};
+        use egui::{Event, PointerButton, Pos2};
+        use std::sync::Arc;
+
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        crate::theme::apply(&ctx);
+        let mut s = anicraft_engine::Session::default();
+        let original = vec![stop(0.0, 0xfffbe0), stop(0.6, 0xffd36b), stop(1.0, 0xffa94d)];
+        let sun_shape = Shape::filled(Path::ellipse(0.0, 0.0, 90.0, 90.0), Paint::radial(Vec2::ZERO, 90.0, original.clone()));
+        let sun_id = ElementId(s.doc.alloc_id());
+        let sun = Arc::new(Element { id: sun_id, name: "sun".into(), transform: Affine::translate(1040.0, 150.0), color: ColorEffect::default(), kind: ElementKind::Shape(sun_shape) });
+        Arc::make_mut(&mut Arc::make_mut(&mut s.doc.timeline_mut(0).layers[0]).keyframes[0]).elements.push(sun);
+        let mut app = App::with_context(&ctx, s, Some(PathBuf::from("unused.png")));
+        app.tool = Tool::Select;
+        app.run("edit.select_all", json!({}));
+        // The tool swatch is still its default solid colour while the selection is radial.
+        assert!(app.s.style.fill_paint.is_none());
+        assert!(matches!(current(&app), (Paint::Radial { .. }, true)));
+
+        let id = Id::unique("sun_fill_popup");
+        let run_picker = |ctx: &egui::Context, paint: &Paint, events: Vec<Event>| -> (Option<FillEdit>, TreeUpdate) {
+            let mut edit = None;
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(600.0, 600.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| edit = fill_picker(ui, id, Some(paint), &[]));
+            out.textures_delta.clear();
+            (edit, out.platform_output.accesskit_update.expect("the accessibility tree"))
+        };
+        let find = |t: &TreeUpdate, label: &str| -> Rect {
+            t.nodes
+                .iter()
+                .map(|(_, n)| n)
+                .find(|n| n.label() == Some(label))
+                .and_then(Node::bounds)
+                .map(|b| Rect::from_min_max(pos2(b.x0 as f32, b.y0 as f32), pos2(b.x1 as f32, b.y1 as f32)))
+                .unwrap_or_else(|| panic!("no control labelled {label:?}"))
+        };
+        let click = |ctx: &egui::Context, paint: &Paint, at: Pos2| -> Option<FillEdit> {
+            let button = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+            run_picker(ctx, paint, vec![Event::PointerMoved(at)]);
+            run_picker(ctx, paint, vec![button(true)]);
+            run_picker(ctx, paint, vec![button(false)]).0
+        };
+
+        let paint = current(&app).0;
+        let _ = run_picker(&ctx, &paint, Vec::new());
+        let (_, tree) = run_picker(&ctx, &paint, Vec::new());
+        let bar = find(&tree, "Gradient: add a colour stop");
+        let at = pos2(bar.left() + bar.width() * 0.3, bar.center().y);
+        let edit = click(&ctx, &paint, at).expect("clicking the stop bar asks for an edit");
+        apply_set(&mut app, &edit, true);
+
+        match current(&app).0 {
+            Paint::Radial { center, radius, stops, .. } => {
+                assert_eq!(stops.len(), original.len() + 1, "a 4th stop was added: {stops:?}");
+                for orig in &original {
+                    assert!(stops.iter().any(|s| (s.offset - orig.offset).abs() < 1e-4 && bytes(s.color) == bytes(orig.color)), "missing original stop {orig:?} in {stops:?}");
+                }
+                assert_eq!((center, radius), (Vec2::ZERO, 90.0), "the radial geometry stayed put");
+            }
+            other => panic!("expected radial fill after adding a stop, got {other:?}"),
+        }
+
+        // The swatch is the gradient that was edited, stops and all, not a new white-to-black one.
+        assert_eq!(app.s.style.fill_paint().stops().map(<[_]>::len), Some(original.len() + 1), "the fill swatch follows the picker");
+        // Changing a gradient option (Overflow) with a solid swatch also keeps it radial and keeps its stops.
+        app.s.style.fill_paint = None;
+        let paint = current(&app).0;
+        let (_, tree) = run_picker(&ctx, &paint, Vec::new());
+        let reflect = find(&tree, "Reflect").center();
+        let edit = click(&ctx, &paint, reflect).expect("clicking Reflect asks for an edit");
+        apply_set(&mut app, &edit, true);
+        match current(&app).0 {
+            Paint::Radial { stops, spread, .. } => {
+                assert_eq!(spread, Spread::Reflect);
+                assert_eq!(stops.len(), original.len() + 1);
+            }
+            other => panic!("expected radial fill after changing overflow, got {other:?}"),
+        }
+        assert_eq!(app.s.style.fill_paint().stops().map(<[_]>::len), Some(original.len() + 1), "an option alone carries the stops to the swatch");
     }
 }

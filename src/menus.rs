@@ -71,6 +71,12 @@ fn top_labels() -> Vec<String> {
     TOP_MENUS.iter().map(|t| crate::i18n::t(t).to_string()).collect()
 }
 
+/// The keys that open the top menus with Alt, in the interface language.
+pub fn top_access_keys() -> Vec<egui::Key> {
+    let labels = top_labels();
+    access_keys(&labels.iter().map(String::as_str).collect::<Vec<_>>()).into_iter().filter_map(|k| egui::Key::from_name(&k?.1.to_string())).collect()
+}
+
 /// Each top menu's access key: `(character index, letter)`, the first letter of its title that
 /// no menu before it took (word starts first); ASCII letters only, so a title without one has
 /// none.
@@ -437,7 +443,7 @@ impl MenuKeys {
     }
 }
 
-fn enabled(app: &App, id: &str) -> bool {
+pub(crate) fn enabled(app: &App, id: &str) -> bool {
     // With Edit Multiple Frames on, the selection is on several keyframes (ADR 0051).
     if let Some(on) = crate::onion::enabled(app, id) {
         return on;
@@ -451,6 +457,16 @@ fn enabled(app: &App, id: &str) -> bool {
         "modify.lines_to_fills" => selected_shape(app, |sh| sh.stroke.is_some()),
         "modify.expand_fill" => selected_shape(app, |sh| sh.fill.is_some()),
         "modify.soften_fill_edges" => selected_shape(app, |sh| sh.fill.as_ref().is_some_and(|f| !matches!(f, anicraft_engine::doc::Paint::Bitmap { .. }))),
+        "modify.smooth" | "modify.straighten" | "modify.advanced_smooth" | "modify.advanced_straighten" | "modify.optimize" => selected_shape(app, |sh| sh.warp.is_none()),
+        // Envelope and Distort bend shapes and drawing objects (ADR 0080, 0142).
+        "modify.distort" => selected_shape(app, |sh| sh.warp.is_none()),
+        // The timeline and symbol commands of ADR 0140: what each has to act on.
+        "timeline.reverse_frames" => crate::timeline::has_frame_ops(app, false),
+        "timeline.convert_to_frame_by_frame" => crate::timeline::has_frame_ops(app, true),
+        "modify.distribute_to_keyframes" => app.s.selection.len() > 1,
+        "modify.break_apart_to_layers" => matches!(app.s.selected_elements().as_slice(), [(_, e)] if matches!(e.kind, anicraft_engine::doc::ElementKind::Symbol { .. })),
+        // Split Audio cuts the Stream sound under the playhead, past its first frame (ADR 0140).
+        "sound.split" => app.s.active_layer().and_then(|l| l.keyframe_at(app.s.frame)).is_some_and(|k| app.s.frame > k.start && k.sound.as_ref().is_some_and(|f| f.sync == anicraft_engine::doc::SoundSync::Stream)),
         // Convert Audio to Keyframes and Auto Lip-Sync read a sound on this timeline (ADR 0114).
         "sound.to_keyframes" | "sound.lip_sync" => app.s.timeline().layers.iter().any(|l| l.has_sounds()),
         // Data bindings (ADR 0118): one instance and a table to bind; bindings to remove or bake.
@@ -465,6 +481,7 @@ fn enabled(app: &App, id: &str) -> bool {
         "modify.group" => !app.s.selection.is_empty(),
         "modify.ungroup" => app.s.selected_elements().iter().any(|(_, e)| matches!(e.kind, anicraft_engine::doc::ElementKind::Group { .. })),
         "modify.union" | "modify.intersect" | "modify.punch" | "modify.crop" => app.s.selected_elements().iter().filter(|(_, e)| matches!(e.kind, anicraft_engine::doc::ElementKind::Shape(_))).count() >= 2,
+        "modify.create_object" => selected_shape(app, |sh| sh.merge),
         "scene.prev" | "scene.move_up" => app.s.scene > 0,
         "view.guides_clear" => !app.s.guides().is_empty(),
         "scene.next" | "scene.move_down" => app.s.scene + 1 < app.s.doc.scenes.len(),
@@ -495,6 +512,7 @@ fn checked(app: &App, id: &str) -> Option<bool> {
         "draw.object_drawing" => Some(app.s.style.object_drawing),
         // Rulers, grid and guides (ADR 0076).
         "view.rulers" => Some(app.s.aids.rulers),
+        "view.hide_edges" => Some(app.s.aids.hide_edges),
         "view.grid_show" => Some(app.s.aids.show_grid),
         "view.grid_snap" => Some(app.s.aids.snap_grid),
         "view.guides_show" => Some(app.s.aids.show_guides),
@@ -511,7 +529,9 @@ fn item(app: &mut App, ui: &mut egui::Ui, spec: &CommandSpec) {
         _ => crate::i18n::t_cmd(spec.id, spec.label).to_string(),
     };
     // Settings show whether they are on, as check items do.
-    let label = match checked(app, spec.id) {
+    let on = checked(app, spec.id);
+    let name = label.clone();
+    let label = match on {
         Some(true) => format!("✔ {label}"),
         Some(false) => format!("   {label}"),
         None => label,
@@ -520,6 +540,19 @@ fn item(app: &mut App, ui: &mut egui::Ui, spec: &CommandSpec) {
     // What this build can't do stays in its usual place, dimmed, saying why (the web build).
     let missing = platform::unavailable(spec.id);
     let r = ui.add_enabled(enabled(app, spec.id) && missing.is_none(), button);
+    // A setting is a check item to a screen reader too: its name without the tick drawn for
+    // the eye, and whether it is on (every toggling command, not one of them).
+    if let Some(on) = on {
+        use egui::accesskit::{Role, Toggled};
+        ui.ctx().accesskit_node_builder(r.id, |node| {
+            node.set_role(Role::MenuItemCheckBox);
+            node.set_label(name);
+            node.set_toggled(if on { Toggled::True } else { Toggled::False });
+            if let Some(key) = app.keymap.primary(spec.id) {
+                node.set_keyboard_shortcut(platform::shortcut_label(key));
+            }
+        });
+    }
     let r = match missing {
         Some(why) => r.on_disabled_hover_text(crate::i18n::t(why)),
         None => r,
@@ -654,19 +687,18 @@ pub(crate) fn menu_contents(app: &mut App, ui: &mut egui::Ui, top: &str, cmds: &
         "View" => {
             let canvas = app.stage_cache.canvas;
             let center = canvas.center();
+            let ppp = ui.ctx().pixels_per_point();
             if ui_item(ui, tr!("Zoom In"), "Ctrl+=", None) {
-                let z = app.view.zoom * 1.5;
-                app.zoom_about(canvas, center, z);
+                app.zoom_by(canvas, center, 1.5, ppp);
             }
             if ui_item(ui, tr!("Zoom Out"), "Ctrl+-", None) {
-                let z = app.view.zoom / 1.5;
-                app.zoom_about(canvas, center, z);
+                app.zoom_by(canvas, center, 1.0 / 1.5, ppp);
             }
             if ui_item(ui, tr!("Fit in Window"), "Ctrl+0", None) {
                 app.view.fit = true;
             }
             if ui_item(ui, "100%", "Ctrl+1", None) {
-                app.zoom_about(canvas, center, 1.0);
+                app.zoom_about(canvas, center, 1.0 / ppp, ppp);
             }
             ui.separator();
             if ui_item(ui, tr!("Onion Skin"), app.keymap.primary("view.onion").unwrap_or(""), Some(app.onion.ghosts)) {
