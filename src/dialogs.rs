@@ -31,6 +31,8 @@ pub fn show_all(app: &mut App, ctx: &egui::Context) {
     licenses(app, ctx);
     confirm_modal(app, ctx);
     close_modal(app, ctx);
+    array_quit_modal(app, ctx);
+    crate::array_panel::show_timeline_modal(app, ctx);
     palette(app, ctx);
     shortcut_sheet(app, ctx);
 }
@@ -153,6 +155,41 @@ fn close_modal(app: &mut App, ctx: &egui::Context) {
     // up; Cancel leaves everything open (`tabs::tick` does the rest).
     if let Some(choice) = choice {
         crate::tabs::answer(app, choice);
+    }
+}
+
+fn array_quit_modal(app: &mut App, ctx: &egui::Context) {
+    if !app.array_quit_pending || app.array_panel.timeline_modal_open() || app.document_modal_open() || app.file_dialog_open() {
+        return;
+    }
+    let mut apply = None;
+    let mut keep_editing = false;
+    let can_apply = crate::array_panel::can_apply_on_quit(app);
+    egui::Modal::new(egui::Id::unique("array_quit")).show(ctx, |ui| {
+        ui.set_width(460.0);
+        ui.label(text(Type::Title, tr!("Quit during an Array preview?")));
+        ui.add_space(6.0);
+        ui.label(text(Type::Body, tr!("Apply the Array to your document or discard the preview before quitting.")).color(T.text_dim));
+        ui.add_space(12.0);
+        ui.horizontal_wrapped(|ui| {
+            if ui.add(egui::Button::new(tr!("Keep Editing")).min_size(egui::vec2(0.0, crate::theme::TARGET + 4.0))).clicked() {
+                keep_editing = true;
+            }
+            if ui.add(danger_button(tr!("Discard Array and Quit"))).clicked() {
+                apply = Some(false);
+            }
+            let button = egui::Button::new(text(Type::Body, tr!("Apply Array and Quit")).strong().color(T.on_fill))
+                .fill(T.accent).min_size(egui::vec2(0.0, crate::theme::TARGET + 4.0));
+            if ui.add_enabled(can_apply, button).on_disabled_hover_text(tr!("The current Array preview cannot be applied.")).clicked() {
+                apply = Some(true);
+            }
+        });
+    });
+    if keep_editing || ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+        app.array_quit_pending = false;
+    } else if let Some(apply) = apply {
+        crate::array_panel::finish_for_quit(app, apply);
+        ctx.request_repaint();
     }
 }
 
@@ -375,8 +412,15 @@ fn font_picker(ui: &mut egui::Ui, id: &str, name: &str, current: &FontChoice, fa
     picked
 }
 
+/// Where the Interface scale slider keeps the percentage being dragged until release.
+fn scale_draft_id() -> egui::Id {
+    egui::Id::unique("pref_ui_scale_draft")
+}
+
 fn preferences(app: &mut App, ctx: &egui::Context) {
     if !app.show_prefs {
+        // Closed mid-drag: the release never came, so the next opening shows the real scale.
+        ctx.data_mut(|d| d.remove::<f32>(scale_draft_id()));
         return;
     }
     let mut open = true;
@@ -494,6 +538,7 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                                 form_note(ui, toggle_indent, text(Type::Caption, trn!("{n} more theme file in the folder is not listed.", "{n} more theme files in the folder are not listed.", app.themes.left_out)));
                             }
                             if choice != was {
+                                p.commit_theme();
                                 p.theme_follows_system = Some(choice == ThemeChoice::System);
                                 match choice {
                                     ThemeChoice::System => {}
@@ -548,13 +593,30 @@ fn preferences(app: &mut App, ctx: &egui::Context) {
                     });
                     ui.add_space(4.0);
                     form_row(ui, LW, tr!("Interface scale"), |ui| {
-                        let mut pct = p.ui_scale * 100.0;
+                        // The value being dragged lives across frames: the slider writes while dragging, not on release.
+                        let draft_id = scale_draft_id();
+                        let mut pct = ui.data(|d| d.get_temp::<f32>(draft_id)).unwrap_or(p.ui_scale * 100.0);
                         let r = with_type(ui, Type::Data, |ui| {
                             a11y::slider(ui, &mut pct, (crate::prefs::SCALE_RANGE.start() * 100.0)..=(crate::prefs::SCALE_RANGE.end() * 100.0), tr!("Interface scale"), a11y::SliderLook { suffix: " %", step: Some(5.0), max_decimals: Some(0), ..Default::default() })
                         });
                         // Apply on release so the slider doesn't move under the pointer while dragging.
-                        if r.drag_stopped() || (r.changed() && !r.dragged()) {
-                            p.ui_scale = pct / 100.0;
+                        if r.dragged() {
+                            ui.data_mut(|d| d.insert_temp(draft_id, pct));
+                        }
+                        // A drag that stops with no button released was aborted (Escape, even one another
+                        // window consumed first): drop the draft, keep the scale.
+                        let cancelled = r.drag_stopped() && !ui.input(|i| i.pointer.any_released());
+                        if cancelled {
+                            ui.data_mut(|d| d.remove::<f32>(draft_id));
+                        } else if r.drag_stopped() || (r.changed() && !r.dragged()) {
+                            ui.data_mut(|d| d.remove::<f32>(draft_id));
+                            let scale = pct / 100.0;
+                            // Releasing on the percentage already shown (the slider shows whole percents) keeps a
+                            // run-only --scale such as 1.5000002 as it is.
+                            if pct.round() != (p.ui_scale * 100.0).round() {
+                                p.ui_scale = scale;
+                                p.commit_scale();
+                            }
                         }
                     });
                 });

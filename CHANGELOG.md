@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+* **Array panel** (Window › Array): preview and commit Linear, Grid, and Radial
+  layouts, including Circle and Spiral. Property stops and easing vary transforms,
+  colour effects, and filters across instances. Spatial output can give each
+  instance a unique Symbol with its own timeline. Linear Arrays can create an
+  editable Classic Tween or Hold Keyframes. Circle and Spiral Arrays can create
+  editable Motion Tweens with independent property and path easing. Preview
+  edits have their own Undo/Redo, and each commit is one document undo step.
+* **Run-only `--theme` and `--scale` are no longer saved by unrelated preference writes** (#800).
+  Starting AniCraft with `--theme` or `--scale` now keeps your previously saved theme and
+  interface scale on disk when other settings (recent files, brushes, workspaces, rulers,
+  preferences) are saved; only choosing a theme or scale in Preferences replaces the saved value.
 * **Opening Lottie animations** (backlog P-062, ADR 0146; a user request). **File › Open…**
   opens a Lottie `.json` or dotLottie `.lottie` file as a new, unsaved document (`file.open`):
   layers in their order with their names and the frames they show, shapes with their fills,
@@ -71,6 +82,11 @@
     reported.
   * On the HTML page a Stream sound that doesn't loop now stops after its repeats, as it does
     everywhere else, instead of looping to the end of its span.
+* **BMP, WebP and GIF bitmap import** (backlog P-037). **File › Import › Import to Stage…**
+  (`file.import`), **Import to Library…** (`file.import_to_library`), drag-and-drop (`file.drop`)
+  and the file dialogs now read `.bmp`, `.webp` and `.gif` images in addition to PNG and JPEG,
+  converting them losslessly to PNG in the document (first frame only for animated GIF and WebP;
+  **Import Video…** still imports an animated GIF's frames through ffmpeg).
 * **Layer effects and the Frame Picker** (M7, ADR 0141; backlog P-026 and P-027; #464, #60,
   #452, #656). Both follow first versions by DadStay in outside PR #619, rebuilt.
   * **A colour effect, a blend mode and filters on a layer or on a keyframe.** Properties ›
