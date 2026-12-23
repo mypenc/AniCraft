@@ -24,6 +24,13 @@ impl Compiled {
     }
 }
 
+/// Adds a font for laying out static text; a browser offers the compiler none of its own.
+/// Call before [`compile`].
+#[wasm_bindgen]
+pub fn add_font(data: Vec<u8>) {
+    anicraft_text::Fonts::register(vec![data.into()]);
+}
+
 /// `names[i]` is the file name of the ActionScript source `sources[i]`.
 #[wasm_bindgen]
 pub fn compile(fla: &[u8], names: Vec<String>, sources: Vec<String>) -> Result<Compiled, String> {

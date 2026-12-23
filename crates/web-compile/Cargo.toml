@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]
 anicraft-fla.workspace = true
 anicraft-swf.workspace = true
 anicraft-doc.workspace = true
+anicraft-text.workspace = true
 serde_json.workspace = true
 wasm-bindgen = "0.2"
 
