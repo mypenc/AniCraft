@@ -18,7 +18,7 @@ use anicraft_geom::{Affine, FillRule, Path, PathCmd, Rect, Vec2};
 use crate::effects::{blend_code, filter_list_body, MAX_FILTERS};
 use crate::media::{self, PreparedSound};
 use crate::shape::{self, Layer as ShapeLayer, ShapeInput};
-use crate::text::define_edit_text;
+use crate::text::{define_edit_text, device_font, font_name};
 use crate::writer::{px_to_twips, signed_bits_of, tag, twips_matrix, Writer};
 
 const TAG_END: u16 = 0;
@@ -34,6 +34,7 @@ const TAG_DEFINE_BUTTON2: u16 = 34;
 const TAG_DEFINE_BITS_LOSSLESS2: u16 = 36;
 const TAG_DEFINE_EDIT_TEXT: u16 = 37;
 const TAG_DEFINE_SPRITE: u16 = 39;
+const TAG_DEFINE_FONT2: u16 = 48;
 const TAG_FRAME_LABEL: u16 = 43;
 const TAG_SOUND_STREAM_HEAD2: u16 = 45;
 const TAG_EXPORT_ASSETS: u16 = 56;
@@ -101,6 +102,7 @@ pub fn export(doc: &Document, opts: &ExportOptions) -> Result<SwfExport, String>
     let is_avm1 = resolve_avm1(doc, opts.script_target);
     let version = if is_avm1 { 8 } else { opts.version.max(10) };
     let mut dict = Dict::new();
+    dict.avm1 = is_avm1;
     let mut defs = Writer::new();
     let mut root = Writer::new();
     let mut report = ExportReport::default();
@@ -192,6 +194,8 @@ fn set_background(c: Rgba) -> Vec<u8> {
 // ----- character dictionary -------------------------------------------------------------------
 
 struct Dict {
+    /// Whether this export is for AVM1.
+    avm1: bool,
     next: u16,
     shapes: HashMap<String, u16>,
     sprites: HashMap<SymbolId, u16>,
@@ -213,6 +217,7 @@ impl Dict {
     fn new() -> Self {
         // SWF character IDs are 1-based; 0 is reserved for the main timeline.
         Dict {
+            avm1: false,
             next: 1,
             shapes: HashMap::new(),
             sprites: HashMap::new(),
@@ -1156,7 +1161,12 @@ fn emit_text(t: &TextBlock, dict: &mut Dict, defs: &mut Writer, report: &mut Exp
     } else {
         report.notes.push("a dynamic or input text field uses a device font (font embedding is not yet exported)".into());
         let variable = t.field.as_ref().map_or("", |f| f.variable.as_str());
-        let body = define_edit_text(id, variable, t);
+        let font_id = dict.avm1.then(|| {
+            let font_id = dict.alloc();
+            defs.bytes(&tag(TAG_DEFINE_FONT2, &device_font(font_id, font_name(t))));
+            font_id
+        });
+        let body = define_edit_text(id, variable, t, font_id);
         defs.bytes(&tag(TAG_DEFINE_EDIT_TEXT, &body));
     }
     id

@@ -10,10 +10,31 @@ fn twips(v: f32) -> i32 {
     px_to_twips(v)
 }
 
+pub(crate) fn font_name(text: &TextBlock) -> &str {
+    if text.font.trim().is_empty() { "_sans" } else { text.font.trim() }
+}
+
+/// `DefineFont2` (tag 48) body with no glyphs: the player draws with a font of this name.
+pub(crate) fn device_font(font_id: u16, name: &str) -> Vec<u8> {
+    let name = &name.as_bytes()[..name.len().min(255)];
+    let mut w = Writer::new();
+    w.u16(font_id);
+    w.u8(0); // no layout, ANSI, narrow codes, regular
+    w.u8(1); // Latin
+    w.u8(name.len() as u8);
+    w.bytes(name);
+    w.u16(0); // NumGlyphs
+    w.u16(2); // CodeTableOffset
+    w.into_bytes()
+}
+
 /// `DefineEditText` (tag 37) body, without the tag header. `name` is the field's instance name.
 /// Uses `HasFontClass` with the block's font family and `FontHeight` in twips, plus `HasLayout`
 /// for alignment and leading (SWF v19 §11).
-pub(crate) fn define_edit_text(char_id: u16, name: &str, text: &TextBlock) -> Vec<u8> {
+///
+/// `font_id` names a [`device_font`] character. AVM1 players resolve a field's font through
+/// one; only AVM2 movies can name a font class.
+pub(crate) fn define_edit_text(char_id: u16, name: &str, text: &TextBlock, font_id: Option<u16>) -> Vec<u8> {
     let field = text.field.as_ref();
     let has_text = !text.text.is_empty();
     let multiline = field.is_some_and(|f| f.lines.multiline());
@@ -22,7 +43,7 @@ pub(crate) fn define_edit_text(char_id: u16, name: &str, text: &TextBlock) -> Ve
     let readonly = field.is_none_or(|f| f.kind != TextKind::Input);
     let border = field.is_some_and(|f| f.border);
     let max_length = field.and_then(|f| (f.max_chars > 0).then_some(f.max_chars));
-    let font_class = if text.font.trim().is_empty() { "_sans" } else { text.font.trim() };
+    let font_class = font_name(text);
     let font_height = twips(text.size.clamp(1.0, 1024.0)).clamp(20, i32::from(u16::MAX)) as u16;
     let align_code: u8 = match text.align {
         TextAlign::Left => 0,
@@ -42,8 +63,8 @@ pub(crate) fn define_edit_text(char_id: u16, name: &str, text: &TextBlock) -> Ve
     w.bit(readonly);
     w.bit(true); // HasTextColor
     w.bit(max_length.is_some());
-    w.bit(false); // HasFont
-    w.bit(true); // HasFontClass
+    w.bit(font_id.is_some()); // HasFont
+    w.bit(font_id.is_none()); // HasFontClass
     w.bit(false); // AutoSize
     w.bit(true); // HasLayout
     w.bit(false); // NoSelect
@@ -51,7 +72,10 @@ pub(crate) fn define_edit_text(char_id: u16, name: &str, text: &TextBlock) -> Ve
     w.bit(false); // WasStatic
     w.bit(false); // HTML
     w.bit(false); // UseOutlines
-    w.string(font_class);
+    match font_id {
+        Some(id) => w.u16(id),
+        None => w.string(font_class),
+    }
     w.u16(font_height);
     w.rgba(text.color);
     if let Some(n) = max_length {

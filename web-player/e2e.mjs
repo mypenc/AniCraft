@@ -46,6 +46,13 @@ try {
   }
   await page.waitForTimeout(5000);
   await page.screenshot({ path: 'shots/2-new-game.png' });
+  // Level 001 on the level select screen.
+  await page.mouse.move(box.x + box.width * 0.096, box.y + box.height * 0.19, { steps: 5 });
+  await page.waitForTimeout(1000);
+  await page.mouse.down();
+  await page.waitForTimeout(1000);
+  await page.mouse.up();
+  await page.waitForTimeout(4000);
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Enter', { delay: 150 });
     await page.waitForTimeout(700);
@@ -100,6 +107,12 @@ for (const name of ['FSELA', '5b']) {
   }
   await page.waitForTimeout(5000);
   await page.screenshot({ path: `shots/ref-${name}-2-new-game.png` });
+  await page.mouse.move(box.x + box.width * 0.096, box.y + box.height * 0.19, { steps: 5 });
+  await page.waitForTimeout(1000);
+  await page.mouse.down();
+  await page.waitForTimeout(1000);
+  await page.mouse.up();
+  await page.waitForTimeout(4000);
   for (let i = 0; i < 8; i++) { await page.keyboard.press('Enter', { delay: 150 }); await page.waitForTimeout(700); }
   await page.screenshot({ path: `shots/ref-${name}-3-after-dialogue.png` });
   original += await crash();
