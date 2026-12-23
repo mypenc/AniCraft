@@ -24,11 +24,11 @@ impl Compiled {
     }
 }
 
-/// Adds a font for laying out static text; a browser offers the compiler none of its own.
-/// Call before [`compile`].
+/// Sets the fonts for laying out static text; a browser offers the compiler none of its own.
+/// Call once, before [`compile`]; later calls are ignored.
 #[wasm_bindgen]
-pub fn add_font(data: Vec<u8>) {
-    anicraft_text::Fonts::register(vec![data.into()]);
+pub fn set_fonts(regular: Vec<u8>, bold: Vec<u8>) {
+    anicraft_text::Fonts::register(vec![regular.into(), bold.into()]);
 }
 
 /// `names[i]` is the file name of the ActionScript source `sources[i]`.

@@ -1,10 +1,10 @@
-import init, { add_font, compile } from './compiler/anicraft_web_compile.js';
+import init, { set_fonts, compile } from './compiler/anicraft_web_compile.js';
 
 onmessage = async ({ data }) => {
   try {
     await init();
-    for (const style of ['Regular', 'Bold'])
-      add_font(new Uint8Array(await (await fetch(`fonts/LiberationSans-${style}.ttf`)).arrayBuffer()));
+    const font = async style => new Uint8Array(await (await fetch(`fonts/LiberationSans-${style}.ttf`)).arrayBuffer());
+    set_fonts(await font('Regular'), await font('Bold'));
     const out = compile(data.fla, data.names, data.sources);
     const swf = out.swf;
     postMessage({ swf, info: JSON.parse(out.info) }, [swf.buffer]);
