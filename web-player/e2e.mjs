@@ -51,6 +51,23 @@ try {
   await page.screenshot({ path: 'shots/error.png' });
 }
 const log = await page.locator('#log').textContent();
+// Ruffle's crash screen lives in shadow DOM; Playwright's locators see into it.
+const crash = async () => {
+  const details = page.getByText('View Error Details');
+  if (!(await details.count())) return '';
+  await details.first().click();
+  await page.waitForTimeout(1000);
+  return page.locator('#stage textarea').first().inputValue().catch(() => page.locator('#stage').innerText());
+};
+const report = await crash();
+if (report) failed ??= new Error('Ruffle crashed on the compiled movie');
+// The shipped SWF, for comparison.
+await page.setInputFiles('#pick', '/tmp/5b/5b.swf');
+await page.locator('li', { hasText: '5b.swf' }).getByRole('button', { name: 'Run' }).click();
+await page.waitForTimeout(20000);
+await page.screenshot({ path: 'shots/9-original-5b.png' });
+const original = await crash();
+fs.writeFileSync('shots/console.txt', [report, '--- original 5b.swf', original, '--- console', ...lines.map(l => l.slice(0, 600))].join('\n'));
 console.log(log);
 console.log(lines.slice(-60).join('\n'));
 console.log('::notice::' + log.replace(/\n/g, ' ').slice(0, 3000));
