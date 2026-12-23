@@ -34,7 +34,7 @@ try {
   await page.screenshot({ path: 'shots/1-loaded.png' });
   const box = await page.locator('#stage').boundingBox();
   // NEW GAME, then advance the dialogue and try the controls.
-  await page.mouse.move(box.x + box.width * 0.83, box.y + box.height * 0.64, { steps: 5 });
+  await page.mouse.move(box.x + box.width * 0.83, box.y + box.height * 0.668, { steps: 5 });
   await page.waitForTimeout(500);
   await page.mouse.down();
   await page.waitForTimeout(300);
@@ -83,7 +83,7 @@ for (const name of ['FSELA', '5b']) {
   await page.waitForTimeout(20000);
   await page.screenshot({ path: `shots/ref-${name}-1-menu.png` });
   const box = await page.locator('#stage').boundingBox();
-  await page.mouse.move(box.x + box.width * 0.83, box.y + box.height * 0.64, { steps: 5 });
+  await page.mouse.move(box.x + box.width * 0.83, box.y + box.height * 0.668, { steps: 5 });
   await page.waitForTimeout(500);
   await page.mouse.down();
   await page.waitForTimeout(300);
