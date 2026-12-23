@@ -3,10 +3,6 @@ on:
   push:
     branches: [feat/as2-test-swf]
   workflow_dispatch:
-    inputs:
-      fla:
-        description: Path of a .fla in the repository to export
-        default: crates/fla/tests/fixtures/flash8-tester.fla
 permissions:
   contents: read
 concurrency:
@@ -37,12 +33,15 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: cargo test --release --locked -p anicraft-avm1 -p anicraft-swf 2>&1 | tee logs/test.log
-      - name: Export SWF
+      - name: Export SWF (test fixture and games/*.fla)
         if: ${{ !cancelled() }}
         shell: bash
-        env:
-          FLA: ${{ inputs.fla || 'crates/fla/tests/fixtures/flash8-tester.fla' }}
-        run: scripts/test-swf.sh "$FLA" out/movie.swf 2>&1 | tee logs/export.log
+        run: |
+          shopt -s nullglob nocaseglob
+          for f in crates/fla/tests/fixtures/flash8-tester.fla games/*.fla; do
+            name=$(basename "${f%.*}")
+            scripts/test-swf.sh "$f" "out/$name.swf" 2>&1 | tee -a logs/export.log
+          done
       - name: Run AS2 in Ruffle
         if: ${{ !cancelled() }}
         shell: bash
