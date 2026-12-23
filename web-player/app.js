@@ -99,6 +99,8 @@ async function run(path) {
     unmuteOverlay: 'hidden',
     allowScriptAccess: false,
     logLevel: 'info',
+    fontSources: ['fonts/LiberationSans-Regular.ttf', 'fonts/LiberationSans-Bold.ttf'].map(f => new URL(f, location.href).href),
+    defaultFonts: { sans: ['Liberation Sans'], serif: ['Liberation Sans'], typewriter: ['Liberation Sans'] },
   });
   log('Running ' + path);
   player.focus();

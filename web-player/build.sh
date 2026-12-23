@@ -4,6 +4,9 @@ set -euo pipefail
 out=dist/player
 rm -rf "$out"; mkdir -p "$out/compiler" "$out/ruffle"
 cp web-player/*.html web-player/*.js "$out/"
+# Device-font text needs a real font in the browser (Liberation, SIL OFL).
+mkdir -p "$out/fonts"
+cp /usr/share/fonts/truetype/liberation/LiberationSans-{Regular,Bold}.ttf "$out/fonts/"
 cargo build --release --target wasm32-unknown-unknown -p anicraft-web-compile
 version="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/version = |"/, ""); print; exit }' Cargo.lock)"
 command -v wasm-bindgen >/dev/null && wasm-bindgen --version | grep -q "$version" || cargo install wasm-bindgen-cli --version "$version" --locked

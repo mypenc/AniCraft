@@ -4,7 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
   let p = path.join('dist/player', decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (p.endsWith('/')) p += 'index.html';
@@ -33,19 +33,21 @@ try {
   await page.waitForTimeout(15000);
   await page.screenshot({ path: 'shots/1-loaded.png' });
   const box = await page.locator('#stage').boundingBox();
-  // Click down the middle of the movie to get past the menu, then try the controls.
-  let n = 2;
-  for (const y of [0.45, 0.6, 0.75]) {
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height * y);
-    await page.waitForTimeout(4000);
-    await page.screenshot({ path: `shots/${n++}-click.png` });
+  // NEW GAME, then advance the dialogue and try the controls.
+  await page.mouse.click(box.x + box.width * 0.83, box.y + box.height * 0.64);
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: 'shots/2-new-game.png' });
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Enter', { delay: 150 });
+    await page.waitForTimeout(700);
   }
-  for (const key of ['Enter', 'ArrowRight', 'ArrowUp']) {
+  await page.screenshot({ path: 'shots/3-after-dialogue.png' });
+  for (const [i, key] of ['ArrowRight', 'ArrowLeft'].entries()) {
     await page.keyboard.down(key);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `shots/${4 + i}-${key}.png` });
     await page.keyboard.up(key);
   }
-  await page.screenshot({ path: `shots/${n}-keys.png` });
 } catch (e) {
   failed = e;
   await page.screenshot({ path: 'shots/error.png' });
