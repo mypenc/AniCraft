@@ -43,6 +43,15 @@ jobs:
         env:
           FLA: ${{ inputs.fla || 'crates/fla/tests/fixtures/flash8-tester.fla' }}
         run: scripts/test-swf.sh "$FLA" out/movie.swf 2>&1 | tee logs/export.log
+      - name: Run AS2 in Ruffle
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libasound2t64 > /dev/null
+          scripts/as2-ruffle-check.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
