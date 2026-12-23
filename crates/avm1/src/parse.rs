@@ -464,6 +464,16 @@ impl Parser {
             self.expect(Tok::Semi)?;
             Some(Box::new(Stmt::Var(decls)))
         } else {
+            // Flash accepts `for (i:Number = 0; ...)` without `var`: drop the annotation
+            // and keep a plain assignment.
+            if matches!(self.peek(), Tok::Ident(_)) && self.tokens.get(self.pos + 1).is_some_and(|t| t.kind == Tok::Colon) {
+                let start = self.pos + 1;
+                self.pos = start;
+                self.skip_type_annotation();
+                let end = self.pos;
+                self.tokens.drain(start..end);
+                self.pos = start - 1;
+            }
             let e = self.parse_expr()?;
             self.expect(Tok::Semi)?;
             Some(Box::new(Stmt::Expr(e)))
@@ -882,6 +892,11 @@ mod tests {
         let flags = button_flags("keyPress \"<Enter>\"");
         assert_eq!(flags >> 9, 13);
         assert_eq!(flags & 0x1FF, 0, "no transition bit (bit 8 is CondOverDownToIdle) is set by keyPress");
+    }
+
+    #[test]
+    fn for_init_accepts_a_type_annotation_without_var() {
+        parse_program("for(y:Number = 0; y < 3; y++){ for(x:Number = y; x < 3; x++){ trace(x); } }").unwrap();
     }
 
     #[test]

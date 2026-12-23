@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AniCraft Player</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+body{margin:0;display:grid;grid-template-columns:320px 1fr;height:100vh}
+aside{padding:12px;border-right:1px solid #8886;overflow:auto}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#stage{flex:1;min-height:0;background:#222}
+#stage>*{width:100%;height:100%}
+#log{max-height:25vh;overflow:auto;margin:0;padding:8px;font-size:12px;white-space:pre-wrap;border-top:1px solid #8886}
+#drop{border:2px dashed #888;border-radius:8px;padding:16px;text-align:center;margin:8px 0}
+#drop.over{border-color:#39f}
+ul{list-style:none;padding:0}
+li{display:flex;gap:4px;align-items:center;padding:2px 0;font-size:13px}
+li span{flex:1;overflow-wrap:anywhere}
+li.dir span{cursor:pointer;font-weight:600}
+li.dir.cur span{color:#39f}
+h3{margin:16px 0 4px}
+@media(max-width:700px){body{grid-template-columns:1fr;height:auto}#stage{height:70vh;flex:none}}
+</style>
+<aside>
+  <h2>AniCraft Player</h2>
+  <div id="drop">Drop files or folders here</div>
+  <input id="pick" type="file" multiple>
+  <p><button id="mkdir">New folder</button> <button id="clear">Delete all</button></p>
+  <p>Adding to: <b id="cwd">/</b></p>
+  <ul id="files"></ul>
+  <h3>SharedObjects (save data)</h3>
+  <ul id="saves"></ul>
+  <button id="refresh">Refresh</button> <label>Import .sol <input id="sol" type="file"></label>
+</aside>
+<main>
+  <div id="stage"></div>
+  <pre id="log">Put your game, levels.txt and .as files in the same folder, then press Run.</pre>
+</main>
+<script src="ruffle/ruffle.js"></script>
+<script type="module" src="app.js"></script>

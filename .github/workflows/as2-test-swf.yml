@@ -1,7 +1,5 @@
 name: AS2 Test SWF
 on:
-  push:
-    branches: [feat/as2-test-swf]
   workflow_dispatch:
 permissions:
   contents: read

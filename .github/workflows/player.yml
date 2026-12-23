@@ -1,0 +1,57 @@
+name: AniCraft Player
+on:
+  push:
+    branches: [feat/as2-test-swf]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: player-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  RUFFLE_VERSION: 0.9.0-nightly.2026.12.1
+  CARGO_PROFILE_RELEASE_LTO: "off"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_PROFILE_RELEASE_PANIC: abort
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Test the AS2 compiler
+        run: cargo test -p anicraft-avm1 -p anicraft-swf
+      - name: Build the site
+        run: web-player/build.sh
+      - name: Run carykh/5b in Chrome
+        run: |
+          git clone -q --depth 1 https://github.com/carykh/5b /tmp/5b
+          npm install --no-save playwright@1.65.2
+          npx playwright install --with-deps chromium
+          cp web-player/e2e.mjs ./e2e.mjs && node e2e.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/player
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
