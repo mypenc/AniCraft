@@ -63,12 +63,29 @@ const crash = async () => {
 };
 const report = await crash();
 if (report) failed ??= new Error('Ruffle crashed on the compiled movie');
-// The shipped SWF, for comparison.
-await page.setInputFiles('#pick', '/tmp/5b/5b.swf');
-await page.locator('li', { hasText: '5b.swf' }).getByRole('button', { name: 'Run' }).click();
-await page.waitForTimeout(20000);
-await page.screenshot({ path: 'shots/9-original-5b.png' });
-const original = await crash();
+// Keep our compiled movie so it can be compared tag by tag with Flash's own export.
+const b64 = await page.evaluate(async () => {
+  const bytes = new Uint8Array(await (await fetch('vfs/FSELA.compiled.swf')).arrayBuffer());
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(s);
+});
+fs.writeFileSync('shots/FSELA.compiled.swf', Buffer.from(b64, 'base64'));
+// Flash's own exports, driven through the same steps.
+let original = '';
+for (const name of ['FSELA', '5b']) {
+  await page.setInputFiles('#pick', `/tmp/5b/${name}.swf`);
+  await page.locator('li', { hasText: new RegExp(`^　${name}\\.swf`) }).getByRole('button', { name: 'Run' }).click();
+  await page.waitForTimeout(20000);
+  await page.screenshot({ path: `shots/ref-${name}-1-menu.png` });
+  const box = await page.locator('#stage').boundingBox();
+  await page.mouse.click(box.x + box.width * 0.83, box.y + box.height * 0.64);
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: `shots/ref-${name}-2-new-game.png` });
+  for (let i = 0; i < 8; i++) { await page.keyboard.press('Enter', { delay: 150 }); await page.waitForTimeout(700); }
+  await page.screenshot({ path: `shots/ref-${name}-3-after-dialogue.png` });
+  original += await crash();
+}
 fs.writeFileSync('shots/console.txt', [report, '--- original 5b.swf', original, '--- console', ...lines.map(l => l.slice(0, 600))].join('\n'));
 console.log(log);
 console.log(lines.slice(-60).join('\n'));
