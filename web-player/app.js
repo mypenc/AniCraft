@@ -106,6 +106,16 @@ async function run(path) {
 
 // --- adding files ---
 async function add(path, file) {
+  if ($('crlf').checked && path.toLowerCase().endsWith('.txt')) {
+    // Work on bytes so that any text encoding survives.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!bytes.includes(13) && bytes.includes(10)) {
+      const fixed = [];
+      for (const b of bytes) { if (b === 10) fixed.push(13); fixed.push(b); }
+      file = new Blob([new Uint8Array(fixed)]);
+      log(`Converted ${path} to Windows line endings.`);
+    }
+  }
   await vfs.put(cwd + path, file);
 }
 async function walk(entry, prefix) {
