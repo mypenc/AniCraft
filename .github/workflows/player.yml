@@ -16,6 +16,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +42,16 @@ jobs:
         with:
           name: screenshots
           path: shots/
+      - name: Publish screenshots to the player-screenshots branch
+        if: always() && hashFiles('shots/*.png') != ''
+        run: |
+          cd shots
+          git init -q -b player-screenshots
+          git config user.name mypenc
+          git config user.email 338947253+mypenc@users.noreply.github.com
+          git add .
+          git commit -qm "screenshots for ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" player-screenshots
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/player

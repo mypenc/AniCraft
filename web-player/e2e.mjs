@@ -33,9 +33,19 @@ try {
   await page.waitForTimeout(15000);
   await page.screenshot({ path: 'shots/1-loaded.png' });
   const box = await page.locator('#stage').boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6);
-  await page.waitForTimeout(5000);
-  await page.screenshot({ path: 'shots/2-clicked.png' });
+  // Click down the middle of the movie to get past the menu, then try the controls.
+  let n = 2;
+  for (const y of [0.45, 0.6, 0.75]) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * y);
+    await page.waitForTimeout(4000);
+    await page.screenshot({ path: `shots/${n++}-click.png` });
+  }
+  for (const key of ['Enter', 'ArrowRight', 'ArrowUp']) {
+    await page.keyboard.down(key);
+    await page.waitForTimeout(1500);
+    await page.keyboard.up(key);
+  }
+  await page.screenshot({ path: `shots/${n}-keys.png` });
 } catch (e) {
   failed = e;
   await page.screenshot({ path: 'shots/error.png' });
