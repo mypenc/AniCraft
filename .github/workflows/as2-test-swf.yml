@@ -42,6 +42,9 @@ jobs:
             name=$(basename "${f%.*}")
             scripts/test-swf.sh "$f" "out/$name.swf" 2>&1 | tee -a logs/export.log
           done
+      - name: Compile carykh/5b
+        if: ${{ !cancelled() }}
+        run: scripts/game-check.sh
       - name: Run AS2 in Ruffle
         if: ${{ !cancelled() }}
         shell: bash
