@@ -35,7 +35,8 @@ jobs:
         run: |
           v="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/version = |"/, ""); print; exit }' Cargo.lock)"
           wasm-bindgen --version | grep -q "$v" || cargo install wasm-bindgen-cli --version "$v" --locked
-          scripts/build-web.sh
+          set -o pipefail
+          scripts/build-web.sh 2>&1 | tee build.log || { grep -A9 -E '^error' build.log | head -40 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'; echo; exit 1; }
           cp -r dist/player/ruffle web/ruffle
           cp -r dist/player/fonts web/fonts
           mkdir -p dist/site && cp -r web/. dist/site/ && cp -r dist/player dist/site/player
