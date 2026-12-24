@@ -19,5 +19,6 @@ for n in 5b ours; do
     sleep 3; import -window root shots/'$n'-3.png; kill $p'
 done
 for i in 1 2 3; do convert shots/5b-$i.png shots/ours-$i.png +append -resize 1400x shots/cmp-$i.png; done
+cp /tmp/5b/ours.swf shots/
 cd shots; git init -q -b native-shots; git config user.name mypenc; git config user.email 338947253+mypenc@users.noreply.github.com
-git add cmp-*.png; git commit -qm shots; git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" native-shots
+git add cmp-*.png ours.swf; git commit -qm shots; git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" native-shots
