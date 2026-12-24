@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Screenshot the original 5b.swf and AniCraft's compile of FSELA.fla, side by side.
+set -uo pipefail
+git clone -q --depth 1 https://github.com/carykh/5b /tmp/5b
+cp /tmp/5b/Character.as /tmp/5b/levels.txt ruffle/ 2>/dev/null
+target/release/anicraft-cli exec /tmp/5b/FSELA.fla file.export_swf '{"path":"/tmp/5b/ours.swf","version":8,"script_target":"as2"}' > shots-export.log 2>&1
+echo "::notice::export: $(tail -c 900 shots-export.log | tr '\n' ' ')"
+sed -i 's/\r$//; s/$/\r/' /tmp/5b/levels.txt
+bin=$(find ruffle -type f -name 'ruffle*' -perm -u+x | head -1)
+mkdir -p shots
+export bin
+for n in 5b ours; do
+  xvfb-run -a -s "-screen 0 960x540x24" bash -c '
+    "$bin" --no-gui -g gl --width 960 --height 540 /tmp/5b/'$n'.swf > /dev/null 2>&1 &
+    p=$!; sleep 12; import -window root shots/'$n'-1.png
+    # "New game", then whatever follows.
+    xdotool mousemove 480 360 click 1; sleep 1; xdotool click 1; sleep 6; import -window root shots/'$n'-2.png
+    for i in 1 2 3 4 5 6 7 8; do xdotool key Return; xdotool click 1; sleep 1; done
+    sleep 3; import -window root shots/'$n'-3.png; kill $p'
+done
+for i in 1 2 3; do convert shots/5b-$i.png shots/ours-$i.png +append -resize 1400x shots/cmp-$i.png; done
+cd shots; git init -q -b native-shots; git config user.name mypenc; git config user.email 338947253+mypenc@users.noreply.github.com
+git add cmp-*.png; git commit -qm shots; git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" native-shots
