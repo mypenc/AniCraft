@@ -141,7 +141,7 @@ fn set_instance(s: &mut Session, p: &Value) -> Result<Value> {
     if text.len() > actions::MAX_SOURCE_BYTES {
         return Err(EngineError::Param(format!("a script is at most {} KiB", actions::MAX_SOURCE_BYTES / 1024)));
     }
-    Arc::make_mut(&mut s.doc).set_instance_script(anicraft_doc::ElementId(id), text.to_string());
+    s.doc.set_instance_script(anicraft_doc::ElementId(id), text.to_string());
     Ok(json!({"element": id, "bytes": text.len()}))
 }
 
