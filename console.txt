@@ -1,0 +1,53 @@
+
+--- original 5b.swf
+
+--- console
+%cINFO%c web/src/lib.rs:1388%c Ruffle WASM module has been initialized color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cINFO%c web/src/builder.rs:567%c Creating wgpu webgl renderer... color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cNew Ruffle instance created (Version: 0.9.0-nightly.2026.12.1 | WebAssembly extensions: ON | Used renderer: wgpu-webgl) background: #37528C; color: #FFAD33
+Loading SWF file vfs/FSELA.compiled.swf
+%cINFO%c core/src/context.rs:372%c Loaded SWF version 8, resolution 960x540 @ 60 FPS color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+[.WebGL-0x177c01817e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x177c01817e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x177c01817e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x177c01817e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+%cWARN%c core/src/avm1/globals/sound.rs:477%c Sound.attachSound: Sound 'music' not found color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/avm1/globals/sound.rs:851%c Sound.start: No sound is attached color: orange; background: #444 color: gray; font-style: italic color: inherit
+Ruffle instance destroyed.
+%cINFO%c web/src/builder.rs:567%c Creating wgpu webgl renderer... color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cNew Ruffle instance created (Version: 0.9.0-nightly.2026.12.1 | WebAssembly extensions: ON | Used renderer: wgpu-webgl) background: #37528C; color: #FFAD33
+Loading SWF file vfs/FSELA.swf
+%cINFO%c core/src/context.rs:372%c Loaded SWF version 8, resolution 960x540 @ 60 FPS color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "Digiface" (bold: false, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "Liberation Sans" (bold: true, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "HelveticaNeueLT Com 55 Roman" (bold: false, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "Helvetica" (bold: true, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cINFO%c %c estimating duration from bitrate, may be inaccurate for vbr files log.target = "symphonia_bundle_mp3::demuxer";
+log.module_path = "symphonia_bundle_mp3::demuxer";
+log.file = "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/symphonia-bundle-mp3-0.5.5/src/demuxer.rs";
+log.line = 150; color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c %c mpa: invalid main_data_begin, underflow by 135 bytes log.target = "symphonia_bundle_mp3::layer3";
+log.module_path = "symphonia_bundle_mp3::layer3";
+log.file = "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/symphonia-bundle-mp3-0.5.5/src/layer3/mod.rs";
+log.line = 86; color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/avm1/globals/sound.rs:477%c Sound.attachSound: Sound 'music' not found color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/avm1/globals/sound.rs:851%c Sound.start: No sound is attached color: orange; background: #444 color: gray; font-style: italic color: inherit
+Ruffle instance destroyed.
+%cINFO%c web/src/builder.rs:567%c Creating wgpu webgl renderer... color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cNew Ruffle instance created (Version: 0.9.0-nightly.2026.12.1 | WebAssembly extensions: ON | Used renderer: wgpu-webgl) background: #37528C; color: #FFAD33
+Loading SWF file vfs/5b.swf
+%cINFO%c core/src/context.rs:372%c Loaded SWF version 8, resolution 960x540 @ 60 FPS color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "Digiface" (bold: false, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "Liberation Sans" (bold: true, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "HelveticaNeueLT Com 55 Roman" (bold: false, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/library.rs:527%c Unknown device font "Helvetica" (bold: true, italic: false) color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cINFO%c %c estimating duration from bitrate, may be inaccurate for vbr files log.target = "symphonia_bundle_mp3::demuxer";
+log.module_path = "symphonia_bundle_mp3::demuxer";
+log.file = "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/symphonia-bundle-mp3-0.5.5/src/demuxer.rs";
+log.line = 150; color: whitesmoke; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c %c mpa: invalid main_data_begin, underflow by 135 bytes log.target = "symphonia_bundle_mp3::layer3";
+log.module_path = "symphonia_bundle_mp3::layer3";
+log.file = "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/symphonia-bundle-mp3-0.5.5/src/layer3/mod.rs";
+log.line = 86; color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/avm1/globals/sound.rs:477%c Sound.attachSound: Sound 'music' not found color: orange; background: #444 color: gray; font-style: italic color: inherit
+%cWARN%c core/src/avm1/globals/sound.rs:851%c Sound.start: No sound is attached color: orange; background: #444 color: gray; font-style: italic color: inherit
