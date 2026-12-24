@@ -419,15 +419,7 @@ fn script_view(app: &mut App, ui: &mut egui::Ui, t: &FrameTarget, src: Option<&S
                     ui.add_space(f32::from(EDITOR_MARGIN));
                     ui.add(egui::Label::new(numbers).selectable(false));
                 });
-                let editor = egui::TextEdit::multiline(&mut edited)
-                    .id(editor_id)
-                    .code_editor()
-                    .font(code.clone())
-                    .margin(egui::Margin::symmetric(6, EDITOR_MARGIN))
-                    .desired_rows(12)
-                    .desired_width(f32::INFINITY)
-                    .hint_text(tr!("// Type or paste a frame script"));
-                ui.add(editor).named(tr!("Frame script")).changed()
+                crate::as2_editor::editor(ui, editor_id, &mut edited, code.clone(), EDITOR_MARGIN, tr!("// Type or paste a frame script")).named(tr!("Frame script")).changed()
             })
             .inner
         })
@@ -597,7 +589,16 @@ fn instance_tab(app: &mut App, ui: &mut egui::Ui, e: &Element) {
     if e.name.is_empty() {
         ui.label(text(Type::Caption, tr!("Name it to address it from actions (letters, digits and _). Its events work without a name.")));
     }
-    let ElementKind::Symbol { events, .. } = &e.kind else { return };
+    let ElementKind::Symbol { events, symbol, .. } = &e.kind else { return };
+    // AS2 written on a movie clip instance (onClipEvent), compiled by SWF export.
+    if doc.symbol(*symbol).is_some_and(|s| s.kind == SymbolKind::MovieClip) {
+        let mut code = doc.instance_script(e.id).unwrap_or_default().to_string();
+        ui.label(text(Type::Caption, "ActionScript 2 (SWF export): onClipEvent (load) { }")); // i18n-exempt: code sample
+        let id = ui.make_persistent_id(("act_instance_script", e.id.0));
+        if crate::as2_editor::editor(ui, id, &mut code, font(Type::Path), EDITOR_MARGIN, "onClipEvent (enterFrame) {\n}").changed() {
+            run(app, true, tr_noop!("Edit script"), "script.set_instance", json!({"element": e.id.0, "text": code}));
+        }
+    }
     let tl = app.s.timeline().clone();
     let cx = Choices::new(&doc, &tl, true);
     ui.add_space(4.0);

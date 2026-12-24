@@ -24,6 +24,7 @@ pub fn specs() -> Vec<CommandSpec> {
     let c = |id, label, menu, shortcut, params, mutates, run| CommandSpec { id, label, menu, shortcut, params, mutates, run };
     vec![
         c("script.set", "Set Frame Script", "", None, "{text?: the script, verbatim (\"\" clears; at most 1 MiB), language?: actionscript3|actionscript1or2|other (default: the script's, else actionscript3), symbol?: id, layer?, frame?} keeps a script on the keyframe at the frame (it replaces actions there); ActionScript 3.0 in the subset runs in Test Movie and the HTML export, the rest is kept and not run (`runs`, `problems` say which)", true, set as crate::RunFn),
+        c("script.set_instance", "Set Instance Script", "", None, "{element: id, text: ActionScript 1/2 on a movie clip instance, such as onClipEvent (load) { } (\"\" clears)} is compiled into exported SWF movies", true, set_instance),
         c("script.clear", "Clear Frame Script", "", None, "{symbol?, layer?, frame?} removes the keyframe's kept script (actions are left alone: actions.clear)", true, clear),
         c("script.list", "List Frame Scripts", "", None, "{text?: bool (default true)} every kept script in every scene and symbol, with its text, whether it runs and its problems, plus symbol linkage classes and the document class", false, list),
         c("script.check", "Check Frame Script", "", None, "{text: the script, language?: actionscript3|actionscript1or2|other (default actionscript3)} whether it would run (the ActionScript 3.0 subset, ADR 0013), its problems with line and column, what is ignored, the names it takes from other frames of its timeline (`uses`), and what it compiles to (`steps`, `program`); changes nothing", false, check),
@@ -132,6 +133,16 @@ fn set(s: &mut Session, p: &Value) -> Result<Value> {
         o.extend(st);
     }
     Ok(out)
+}
+
+fn set_instance(s: &mut Session, p: &Value) -> Result<Value> {
+    let id = opt_u64(p, "element")?.ok_or_else(|| EngineError::Param("param 'element' is required".into()))?;
+    let text = str_req(p, "text")?;
+    if text.len() > actions::MAX_SOURCE_BYTES {
+        return Err(EngineError::Param(format!("a script is at most {} KiB", actions::MAX_SOURCE_BYTES / 1024)));
+    }
+    Arc::make_mut(&mut s.doc).set_instance_script(anicraft_doc::ElementId(id), text.to_string());
+    Ok(json!({"element": id, "bytes": text.len()}))
 }
 
 fn clear(s: &mut Session, p: &Value) -> Result<Value> {

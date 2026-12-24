@@ -23,6 +23,7 @@
 mod i18n;
 mod a11y;
 mod actions_panel;
+mod as2_editor;
 mod aids_dialog;
 mod app;
 mod audio_keys;

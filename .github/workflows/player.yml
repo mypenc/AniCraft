@@ -37,6 +37,7 @@ jobs:
           wasm-bindgen --version | grep -q "$v" || cargo install wasm-bindgen-cli --version "$v" --locked
           scripts/build-web.sh
           cp -r dist/player/ruffle web/ruffle
+          cp -r dist/player/fonts web/fonts
           mkdir -p dist/site && cp -r web/. dist/site/ && cp -r dist/player dist/site/player
       - name: Run carykh/5b in Chrome
         run: |

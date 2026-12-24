@@ -1543,6 +1543,11 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         }
         cr.context_menu(|ui| {
             ui.set_min_width(220.0);
+            if ui.button("Actions").clicked() { // i18n-exempt: Flash's own name for it
+                crate::actions_panel::open(app, crate::actions_panel::Tab::Frame);
+                ui.close();
+            }
+            ui.separator();
             for id in ["timeline.insert_frame", "timeline.remove_frame", "timeline.insert_keyframe", "timeline.insert_blank_keyframe", "timeline.clear_keyframe"] {
                 menus::cmd_item(app, ui, id);
             }

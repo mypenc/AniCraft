@@ -45,7 +45,10 @@ $('t-run').onclick = async () => {
   const player = window.RufflePlayer.newest().createPlayer();
   player.style.cssText = 'width:100%;height:100%';
   $('t-stage').replaceChildren(player);
-  player.ruffle().load({ url: './vfs/' + encodeURIComponent(name), base: './vfs/', allowScriptAccess: false, autoplay: 'on' });
+  player.ruffle().load({ url: './vfs/' + encodeURIComponent(name), base: './vfs/', allowScriptAccess: false, autoplay: 'on',
+    // Ruffle on the web has no system fonts: without these, device-font text is invisible.
+    fontSources: ['Regular', 'Bold'].map(w => new URL(`./fonts/LiberationSans-${w}.ttf`, location.href).href),
+    defaultFonts: Object.fromEntries(['sans', 'serif', 'typewriter'].map(k => [k, ['Liberation Sans']])) });
 };
 $('t-save').onclick = () => {
   const a = document.createElement('a');
