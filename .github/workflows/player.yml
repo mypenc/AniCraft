@@ -29,6 +29,11 @@ jobs:
           cache-on-failure: true
       - name: Test the AS2 compiler
         run: cargo test -p anicraft-avm1 -p anicraft-swf
+      - name: Check the editor compiles
+        run: |
+          set -o pipefail
+          cargo check --target wasm32-unknown-unknown -p anicraft --bin anicraft --message-format=short 2>&1 | tee check.log || {
+            grep -E "(error|^error)" check.log | head -9 | while read -r l; do echo "::error::$l"; done; exit 1; }
       - name: Build the site
         run: web-player/build.sh
       - name: Build the editor with Test SWF at the site root
