@@ -565,7 +565,14 @@ impl Fonts {
             return FaceMatch { wanted: family.clone(), family: Some(family), bold: false, italic: false };
         }
         let (wanted, bold, italic) = guess_family(name);
-        FaceMatch { family: self.installed(&wanted), wanted, bold, italic }
+        // Without the asked font, one with the same character widths keeps lines from overflowing.
+        let twin = match wanted.as_str() {
+            "Arial" | "Helvetica" => Some("Liberation Sans"),
+            "Times" | "Times New Roman" => Some("Liberation Serif"),
+            "Courier" | "Courier New" => Some("Liberation Mono"),
+            _ => None,
+        };
+        FaceMatch { family: self.installed(&wanted).or_else(|| twin.and_then(|t| self.installed(t))), wanted, bold, italic }
     }
 
     /// A face on this computer that can draw `c`, for showing text in a script the interface's

@@ -14,8 +14,8 @@ for n in 5b ours; do
     "$bin" --no-gui -g gl --width 960 --height 540 /tmp/5b/'$n'.swf > /dev/null 2>&1 &
     p=$!; sleep 12; import -window root shots/'$n'-1.png
     # "New game", then whatever follows.
-    xdotool mousemove 480 360 click 1; sleep 1; xdotool click 1; sleep 6; import -window root shots/'$n'-2.png
-    for i in 1 2 3 4 5 6 7 8; do xdotool key Return; xdotool click 1; sleep 1; done
+    xdotool mousemove 770 362 sleep 1 mousedown 1 sleep 0.3 mouseup 1; sleep 6; import -window root shots/'$n'-2.png
+    for i in 1 2 3 4 5 6 7 8; do xdotool key Return mousemove 800 480 mousedown 1 sleep 0.2 mouseup 1; sleep 1; done
     sleep 3; import -window root shots/'$n'-3.png; kill $p'
 done
 for i in 1 2 3; do convert shots/5b-$i.png shots/ours-$i.png +append -resize 1400x shots/cmp-$i.png; done
