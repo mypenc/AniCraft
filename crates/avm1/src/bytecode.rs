@@ -143,6 +143,19 @@ impl Emitter {
         self.buf.push(code);
     }
 
+    /// Position of the next byte.
+    pub fn here(&self) -> usize {
+        self.buf.len()
+    }
+
+    /// Overwrite a little-endian `u16` already emitted at `at`.
+    pub fn patch_u16(&mut self, at: usize, value: usize) {
+        let Ok(v) = u16::try_from(value) else { return self.fail("AVM1 try/with block is longer than 64 KiB".to_string()) };
+        if let Some(slot) = self.buf.get_mut(at..at + 2) {
+            slot.copy_from_slice(&v.to_le_bytes());
+        }
+    }
+
     /// Emit a sized action record (`>= 0x80`) with a `u16` little-endian length prefix.
     /// A payload longer than a `u16` cannot be encoded: the emitter records an error instead.
     pub fn action(&mut self, code: u8, payload: &[u8]) {
