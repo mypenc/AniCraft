@@ -252,9 +252,31 @@ pub fn take_dropped() -> Option<(u64, ReadFiles)> {
 /// Offers `data` as a download named after `path`'s file name.
 pub fn download(path: &Path, data: &[u8]) {
     let name = path.file_name().map_or_else(|| "download".to_string(), |n| n.to_string_lossy().into_owned());
+    if name.to_ascii_lowercase().ends_with(".swf") && offer_test(&name, data) {
+        return;
+    }
     if let Err(e) = try_download(&name, data) {
         web_sys::console::error_2(&JsValue::from_str(&format!("could not download {name}")), &e); // i18n-exempt: console
     }
+}
+
+/// Hands an exported SWF to the page's test panel (packaging/web/test-swf.js), when it has one.
+fn offer_test(name: &str, data: &[u8]) -> bool {
+    let Some(window) = web_sys::window() else { return false };
+    let Ok(f) = js_sys::Reflect::get(&window, &JsValue::from_str("anicraftSwf")) else { return false }; // i18n-exempt: JS name
+    let Some(f) = f.dyn_ref::<js_sys::Function>() else { return false };
+    f.call2(&window, &JsValue::from_str(name), &js_sys::Uint8Array::from(data)).is_ok()
+}
+
+/// An ActionScript file the next SWF export compiles (the browser has no sibling folder).
+#[wasm_bindgen(js_name = anicraftAddAs)]
+pub fn add_as(name: String, source: String) {
+    anicraft_engine::set_web_as2_file(name, Some(source));
+}
+
+#[wasm_bindgen(js_name = anicraftRemoveAs)]
+pub fn remove_as(name: String) {
+    anicraft_engine::set_web_as2_file(name, None);
 }
 
 /// Its errors go to the browser's console only.

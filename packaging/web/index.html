@@ -22,6 +22,8 @@
     <canvas id="anicraft_canvas"></canvas>
     <div id="anicraft_loading">Loading AniCraft…</div>
     <noscript>AniCraft needs JavaScript and WebAssembly.</noscript>
+    <script src="./ruffle/ruffle.js"></script>
+    <script type="module" src="./test-swf.js"></script>
     <script type="module">
       import init from "./anicraft.js";
       // init() loads anicraft_bg.wasm and runs the program's main, which starts the editor.

@@ -31,6 +31,13 @@ jobs:
         run: cargo test -p anicraft-avm1 -p anicraft-swf
       - name: Build the site
         run: web-player/build.sh
+      - name: Build the editor with Test SWF at the site root
+        run: |
+          v="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/version = |"/, ""); print; exit }' Cargo.lock)"
+          wasm-bindgen --version | grep -q "$v" || cargo install wasm-bindgen-cli --version "$v" --locked
+          scripts/build-web.sh
+          cp -r dist/player/ruffle web/ruffle
+          mkdir -p dist/site && cp -r web/. dist/site/ && cp -r dist/player dist/site/player
       - name: Run carykh/5b in Chrome
         run: |
           git clone -q --depth 1 https://github.com/carykh/5b /tmp/5b
@@ -54,7 +61,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" player-screenshots
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/player
+          path: dist/site
   deploy:
     needs: build
     runs-on: ubuntu-latest

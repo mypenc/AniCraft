@@ -1587,3 +1587,5 @@ mod parity_tests;
 mod shape_select_tests;
 #[cfg(test)]
 mod render_budget_tests;
+
+pub use cmds_file::set_web_as2_file;

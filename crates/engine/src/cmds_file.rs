@@ -1161,12 +1161,24 @@ fn export_swf(s: &mut Session, p: &Value) -> Result<Value> {
     }))
 }
 
+static WEB_AS2: std::sync::Mutex<std::collections::BTreeMap<String, String>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+/// Adds (or with `None` removes) an `.as` file for SWF export where there is no file system.
+pub fn set_web_as2_file(name: String, source: Option<String>) {
+    if let Ok(mut m) = WEB_AS2.lock() {
+        match source {
+            Some(s) => m.insert(name, s),
+            None => m.remove(&name),
+        };
+    }
+}
+
 /// Read up to 64 sibling `.as` files next to the document (honoring automation read roots).
 fn collect_sibling_as2_files(doc_path: Option<&std::path::Path>) -> Vec<(String, String)> {
     const MAX_AS_FILES: usize = 64;
     const MAX_AS_BYTES: usize = 256 * 1024;
     if crate::vfs::in_memory() {
-        return Vec::new();
+        return WEB_AS2.lock().map(|m| m.iter().take(MAX_AS_FILES).map(|(n, s)| (n.clone(), s.clone())).collect()).unwrap_or_default();
     }
     let Some(dir) = doc_path.and_then(std::path::Path::parent) else { return Vec::new() };
     if crate::access::check(dir, crate::access::Access::Read).is_err() {
