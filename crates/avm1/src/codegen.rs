@@ -453,6 +453,34 @@ impl Compiler {
                 self.expr(e);
                 self.em.op(OP_THROW);
             }
+            // ActionTry: the three blocks follow the record; their sizes are filled in after.
+            Stmt::Try { body, catch, finally } => {
+                let name = catch.as_ref().map_or("", |(n, _)| n.as_str());
+                let mut head = vec![u8::from(catch.is_some()) | (u8::from(finally.is_some()) << 1), 0, 0, 0, 0, 0, 0];
+                head.extend_from_slice(name.as_bytes());
+                head.push(0);
+                let record = self.em.len();
+                self.em.action(0x8F, &head);
+                let blocks = [Some(body), catch.as_ref().map(|c| &c.1), finally.as_ref()];
+                for (i, block) in blocks.into_iter().enumerate() {
+                    let start = self.em.len();
+                    for s in block.into_iter().flatten() {
+                        self.stmt(s);
+                    }
+                    let size = self.em.len() - start;
+                    // Record: code, u16 length, flags, then the three u16 sizes.
+                    self.em.patch_size(record + 4 + 2 * i, size);
+                }
+            }
+            Stmt::With { object, body } => {
+                self.expr(object);
+                let record = self.em.len();
+                self.em.action(0x94, &[0, 0]);
+                let start = self.em.len();
+                self.stmt(body);
+                let size = self.em.len() - start;
+                self.em.patch_size(record + 3, size);
+            }
         }
     }
 
@@ -975,6 +1003,16 @@ fn collect_local_vars(stmts: &[Stmt], out: &mut HashSet<String>) {
                     out.insert(var_name.clone());
                 }
                 collect_local_vars(std::slice::from_ref(body.as_ref()), out);
+            }
+            Stmt::With { body, .. } => collect_local_vars(std::slice::from_ref(body), out),
+            Stmt::Try { body, catch, finally } => {
+                collect_local_vars(body, out);
+                if let Some((_, list)) = catch {
+                    collect_local_vars(list, out);
+                }
+                if let Some(list) = finally {
+                    collect_local_vars(list, out);
+                }
             }
             Stmt::Switch { cases, .. } => {
                 for (_, list) in cases {

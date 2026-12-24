@@ -107,6 +107,22 @@ impl Emitter {
         Self::default()
     }
 
+    /// Bytes emitted so far.
+    pub fn len(&self) -> usize {
+        self.buf.len()
+    }
+
+    /// Writes a block size into the u16 at `at`.
+    pub fn patch_size(&mut self, at: usize, size: usize) {
+        let Ok(size) = u16::try_from(size) else {
+            self.fail("an AVM1 try or with block is longer than 65535 bytes".to_string());
+            return;
+        };
+        if let Some(slot) = self.buf.get_mut(at..at + 2) {
+            slot.copy_from_slice(&size.to_le_bytes());
+        }
+    }
+
     /// Current byte position in the instruction body (excluding the final constant pool prefix).
     pub fn pos(&self) -> usize {
         self.buf.len()

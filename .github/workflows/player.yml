@@ -1,5 +1,6 @@
 name: AniCraft Player
 on:
+  # The web build is slow: it runs only for commits whose message contains [web].
   push:
     branches: [feat/as2-test-swf]
   workflow_dispatch:
@@ -15,6 +16,7 @@ env:
   CARGO_PROFILE_RELEASE_PANIC: abort
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[web]')
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -438,6 +438,30 @@ impl Parser {
             let body = Box::new(self.parse_stmt()?);
             return Ok(Stmt::With { object, body });
         }
+        if self.eat_ident("try") {
+            let body = self.parse_block_stmts()?;
+            let catch = if self.eat_ident("catch") {
+                self.expect(Tok::LParen)?;
+                let name = self.expect_ident()?;
+                self.skip_type_annotation();
+                self.expect(Tok::RParen)?;
+                Some((name, self.parse_block_stmts()?))
+            } else {
+                None
+            };
+            let finally = if self.eat_ident("finally") { Some(self.parse_block_stmts()?) } else { None };
+            if catch.is_none() && finally.is_none() {
+                return Err("try needs a catch or a finally block".to_string());
+            }
+            return Ok(Stmt::Try { body, catch, finally });
+        }
+        if self.eat_ident("with") {
+            self.expect(Tok::LParen)?;
+            let object = self.parse_expr()?;
+            self.expect(Tok::RParen)?;
+            let body = Box::new(self.parse_stmt()?);
+            return Ok(Stmt::With { object, body });
+        }
         if self.eat_ident("throw") {
             let e = self.parse_expr()?;
             self.eat(Tok::Semi);
