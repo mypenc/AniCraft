@@ -66,6 +66,16 @@ jobs:
           git add .
           git commit -qm "screenshots for ${GITHUB_SHA::8}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" player-screenshots
+      - name: AS2 test suite in Ruffle
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon-x11-0 > /dev/null
+          cargo build --release -p anicraft-cli
+          scripts/as2-ruffle-check.sh || true
+          mkdir -p dist/site/tests && cp out/as2/*.swf dist/site/tests/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/site
