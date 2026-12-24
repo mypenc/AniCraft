@@ -410,35 +410,6 @@ impl Parser {
             return Ok(Stmt::Continue);
         }
         if self.eat_ident("try") {
-            let body = vec![self.parse_stmt()?];
-            let catch = if self.eat_ident("catch") {
-                if !self.eat(Tok::LParen) {
-                    return Err("expected '(' after catch".into());
-                }
-                let name = self.expect_ident()?;
-                self.skip_type_annotation();
-                if !self.eat(Tok::RParen) {
-                    return Err("expected ')' after catch name".into());
-                }
-                Some((name, vec![self.parse_stmt()?]))
-            } else {
-                None
-            };
-            let finally = if self.eat_ident("finally") { Some(vec![self.parse_stmt()?]) } else { None };
-            return Ok(Stmt::Try { body, catch, finally });
-        }
-        if self.eat_ident("with") {
-            if !self.eat(Tok::LParen) {
-                return Err("expected '(' after with".into());
-            }
-            let object = self.parse_expr()?;
-            if !self.eat(Tok::RParen) {
-                return Err("expected ')' after with object".into());
-            }
-            let body = Box::new(self.parse_stmt()?);
-            return Ok(Stmt::With { object, body });
-        }
-        if self.eat_ident("try") {
             let body = self.parse_block_stmts()?;
             let catch = if self.eat_ident("catch") {
                 self.expect(Tok::LParen)?;

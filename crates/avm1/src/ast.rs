@@ -19,8 +19,6 @@ pub enum Stmt {
     Throw(Expr),
     Try { body: Vec<Stmt>, catch: Option<(String, Vec<Stmt>)>, finally: Option<Vec<Stmt>> },
     With { object: Expr, body: Box<Stmt> },
-    Try { body: Vec<Stmt>, catch: Option<(String, Vec<Stmt>)>, finally: Option<Vec<Stmt>> },
-    With { object: Expr, body: Box<Stmt> },
 }
 
 #[derive(Clone, Debug)]

@@ -425,30 +425,6 @@ impl Compiler {
                 let body_bytes = self.compile_nested_body(params, body, false);
                 self.em.define_function(name, params, &body_bytes);
             }
-            Stmt::With { object, body } => {
-                self.expr(object);
-                self.em.action(0x94, &[0, 0]);
-                let start = self.em.here();
-                self.stmt(body);
-                self.em.patch_u16(start - 2, self.em.here() - start);
-            }
-            Stmt::Try { body, catch, finally } => {
-                let name = catch.as_ref().map_or("", |c| c.0.as_str());
-                let mut header = vec![u8::from(catch.is_some()) | (u8::from(finally.is_some()) << 1), 0, 0, 0, 0, 0, 0];
-                header.extend_from_slice(name.as_bytes());
-                header.push(0);
-                let size = header.len();
-                self.em.action(0x8F, &header);
-                let sizes = self.em.here() - size + 1;
-                let blocks = [Some(body), catch.as_ref().map(|c| &c.1), finally.as_ref()];
-                for (i, block) in blocks.into_iter().enumerate() {
-                    let start = self.em.here();
-                    for s in block.into_iter().flatten() {
-                        self.stmt(s);
-                    }
-                    self.em.patch_u16(sizes + i * 2, self.em.here() - start);
-                }
-            }
             Stmt::Throw(e) => {
                 self.expr(e);
                 self.em.op(OP_THROW);
@@ -966,17 +942,6 @@ impl Compiler {
 fn collect_local_vars(stmts: &[Stmt], out: &mut HashSet<String>) {
     for s in stmts {
         match s {
-            Stmt::Try { body, catch, finally } => {
-                collect_local_vars(body, locals);
-                if let Some((name, stmts)) = catch {
-                    locals.insert(name.clone());
-                    collect_local_vars(stmts, locals);
-                }
-                if let Some(stmts) = finally {
-                    collect_local_vars(stmts, locals);
-                }
-            }
-            Stmt::With { body, .. } => collect_local_vars(std::slice::from_ref(body.as_ref()), locals),
             Stmt::Var(decls) => {
                 for (name, _) in decls {
                     out.insert(name.clone());
