@@ -1,6 +1,7 @@
 name: Native test
 on:
   push:
+    paths-ignore: ['.github/workflows/player.yml']
     branches: [feat/as2-test-swf]
 permissions:
   contents: write

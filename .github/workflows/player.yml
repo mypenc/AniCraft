@@ -1,6 +1,7 @@
 name: AniCraft Player
+# One job, one build: the web editor. Only for commits whose message contains [web].
+# Tests live in native-test.yml.
 on:
-  # The web build is slow: it runs only for commits whose message contains [web].
   push:
     branches: [feat/as2-test-swf]
   workflow_dispatch:
@@ -11,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 env:
   RUFFLE_VERSION: 0.9.0-nightly.2026.12.1
+  CARGO_TERM_COLOR: never
   CARGO_PROFILE_RELEASE_LTO: "off"
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
   CARGO_PROFILE_RELEASE_PANIC: abort
@@ -18,69 +20,47 @@ jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[web]')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
+      # Keeps the whole target folder, AniCraft's own crates included.
+      - uses: actions/cache@v4
         with:
-          cache-on-failure: true
-      - name: Test the AS2 compiler
-        run: cargo test -p anicraft-avm1 -p anicraft-swf
-      - name: Check the editor compiles
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: web-${{ runner.os }}-${{ github.sha }}
+          restore-keys: web-${{ runner.os }}-
+      # A fresh checkout looks newer than the cache to cargo: give files their commit times.
+      - name: Restore source timestamps
         run: |
-          set -o pipefail
-          cargo check --target wasm32-unknown-unknown -p anicraft --bin anicraft --message-format=short 2>&1 | tee check.log || {
-            grep -E "(error|^error)" check.log | head -9 | while read -r l; do echo "::error::$l"; done; exit 1; }
-      - name: Build the site
-        run: web-player/build.sh
-      - name: Build the editor with Test SWF at the site root
+          git ls-files | while read -r f; do
+            t=$(git log -1 --format=%ct -- "$f")
+            if [ -e "$f" ]; then touch -d "@$t" "$f"; fi
+          done
+      - name: Build the editor
         run: |
           v="$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/version = |"/, ""); print; exit }' Cargo.lock)"
           wasm-bindgen --version | grep -q "$v" || cargo install wasm-bindgen-cli --version "$v" --locked
           set -o pipefail
-          scripts/build-web.sh 2>&1 | tee build.log || { grep -A9 -E '^error' build.log | head -40 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'; echo; exit 1; }
-          cp -r dist/player/ruffle web/ruffle
-          cp -r dist/player/fonts web/fonts
-          mkdir -p dist/site && cp -r web/. dist/site/ && cp -r dist/player dist/site/player
-      - name: Run carykh/5b in Chrome
+          scripts/build-web.sh 2>&1 | tee build.log || { grep -E '^error|: error' build.log | head -9 | while read -r l; do echo "::error::$l"; done; exit 1; }
+      - name: Add Ruffle and fonts for Test SWF
         run: |
-          git clone -q --depth 1 https://github.com/carykh/5b /tmp/5b
-          npm install --no-save playwright@1.65.2
-          npx playwright install --with-deps chromium
-          cp web-player/e2e.mjs ./e2e.mjs && node e2e.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screenshots
-          path: shots/
-      - name: Publish screenshots to the player-screenshots branch
-        if: always() && hashFiles('shots/*.png') != ''
-        run: |
-          cd shots
-          git init -q -b player-screenshots
-          git config user.name mypenc
-          git config user.email 338947253+mypenc@users.noreply.github.com
-          git add .
-          git commit -qm "screenshots for ${GITHUB_SHA::8}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" player-screenshots
-      - name: AS2 test suite in Ruffle
-        if: ${{ !cancelled() }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon-x11-0 > /dev/null
-          cargo build --release -p anicraft-cli
-          scripts/as2-ruffle-check.sh || true
-          mkdir -p dist/site/tests && cp out/as2/*.swf dist/site/tests/
+          mkdir -p web/ruffle web/fonts
+          cp /usr/share/fonts/truetype/liberation/LiberationSans-{Regular,Bold}.ttf web/fonts/
+          tmp=$(mktemp -d)
+          (cd "$tmp" && npm pack --silent "@ruffle-rs/ruffle@$RUFFLE_VERSION" >/dev/null && tar xzf ./*.tgz)
+          cp -r "$tmp"/package/. web/ruffle/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/site
+          path: web
   deploy:
     needs: build
     runs-on: ubuntu-latest
