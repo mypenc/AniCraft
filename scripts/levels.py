@@ -17,10 +17,19 @@ _root.__t = setInterval(function() {
 """
 
 cli = subprocess.Popen(["target/release/anicraft-cli", "serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+sent = 0
 def call(cmd, params):
-    cli.stdin.write(json.dumps({"id": 1, "cmd": cmd, "params": params}) + "\n")
+    global sent
+    sent += 1
+    cli.stdin.write(json.dumps({"id": sent, "cmd": cmd, "params": params}) + "\n")
     cli.stdin.flush()
-    reply = json.loads(cli.stdout.readline())
+    while True:
+        line = cli.stdout.readline()
+        if not line:
+            raise SystemExit(f"::error::{cmd}: the CLI closed")
+        reply = json.loads(line)
+        if reply.get("id") == sent:
+            break
     if reply.get("ok") is False or "error" in reply:
         raise SystemExit(f"::error::{cmd}: {str(reply)[:600]}")
     return reply.get("result", reply)
