@@ -71,20 +71,16 @@ _root.__h = 0;
 setInterval(function() { trace("DEBUG beat " + (++_root.__h) + " menu=" + menuScreen + " y=" + char[0].y + " w=" + levelChar.char0._width); }, 1000);
 """
 os.makedirs("shots", exist_ok=True)
-for tag in ("direct", "reopened"):
-    if tag == "reopened":
-        call("file.open", {"path": f"{GAME}/FSELA.fla", "confirm": True})
-        call("file.save_as", {"path": f"{GAME}/base.anicraft"})
-        call("file.open", {"path": f"{GAME}/base.anicraft", "confirm": True})
-    s = find(call("script.list", {}))
-    call("script.set", {"text": s["text"] + HOOK % (0, 0) + HEART, "layer": s["layer"], "frame": s.get("frame", 3)})
-    call("file.export_swf", {"path": f"{GAME}/{tag}.swf", "version": 8, "script_target": "as2"})
-    subprocess.run(["cp", f"{GAME}/{tag}.swf", f"shots/{tag}.swf"])
-    run = f'''"{BIN}" --no-gui -g gl --width 960 --height 540 {GAME}/{tag}.swf > shots/{tag}.log 2>&1 &
-p=$!; sleep 18; import -window root shots/v-{tag}.png; kill $p'''
+s = find(call("script.list", {}))
+for level in (1, 2, 4):
+    call("script.set", {"text": s["text"] + HOOK % (level - 1, level - 1) + HEART, "layer": s["layer"], "frame": s.get("frame", 3)})
+    call("file.export_swf", {"path": f"{GAME}/level{level}.swf", "version": 8, "script_target": "as2"})
+    run = f'''"{BIN}" --no-gui -g gl --width 960 --height 540 {GAME}/level{level}.swf > shots/level{level}.log 2>&1 &
+p=$!; sleep 18; import -window root shots/level{level}-a.png
+xdotool keydown Right; sleep 1.5; xdotool keyup Right; sleep 1; import -window root shots/level{level}-b.png; kill $p'''
     subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 960x540x24", "bash", "-c", run], env={**os.environ, "RUST_LOG": "warn,avm_trace=info"})
-    beats = [l.split("DEBUG ")[-1].strip() for l in open(f"shots/{tag}.log", errors="replace") if "DEBUG beat" in l]
-    print(f"::notice::{tag}: {len(beats)} beats; last: {beats[-1] if beats else 'none'}")
+    beats = [l.split("DEBUG ")[-1].strip() for l in open(f"shots/level{level}.log", errors="replace") if "DEBUG beat" in l]
+    print(f"::notice::level {level}: {len(beats)} beats; last: {beats[-1] if beats else 'none'}")
 
 # The original game's level 1, by clicking New Game then 001, as the reference picture.
 def click(x, y):
