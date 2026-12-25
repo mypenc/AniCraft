@@ -901,7 +901,8 @@ fn emit_timeline(
 
 fn layer_skipped(tl: &Timeline, idx: usize) -> bool {
     let l = &tl.layers[idx];
-    !l.visible || matches!(l.kind, LayerKind::Folder | LayerKind::Camera | LayerKind::Guide) || tl.hidden_by_folder(idx)
+    // Hidden layers are published, as Flash does by default ("Include hidden layers").
+    matches!(l.kind, LayerKind::Folder | LayerKind::Camera | LayerKind::Guide)
 }
 
 // ----- character definitions ------------------------------------------------------------------

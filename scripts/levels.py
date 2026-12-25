@@ -73,3 +73,10 @@ xdotool keydown Right; sleep 1; xdotool keyup Right; sleep 1; import -window roo
     log = open(f"shots/level{level}.log", errors="replace").read()
     notes = [l.split("avm_trace:")[-1].strip() for l in log.splitlines() if "DEBUG" in l or "ERROR" in l]
     print(f"::notice::level {level}: " + " | ".join(notes[:12])[:600])
+
+# The original game's level 1, by clicking New Game then 001, as the reference picture.
+def click(x, y):
+    return f"xdotool mousemove {x} {y} sleep 1 mousedown 1 sleep 0.3 mouseup 1; "
+ref = (f'"{BIN}" --no-gui -g gl --width 960 --height 540 {GAME}/5b.swf > /dev/null 2>&1 & p=$!; sleep 12; '
+       + click(770, 362) + "sleep 5; " + click(91, 108) + "sleep 10; import -window root shots/original-level1.png; kill $p")
+subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 960x540x24", "bash", "-c", ref])
