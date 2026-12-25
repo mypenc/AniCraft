@@ -206,9 +206,10 @@ impl Writer {
     pub fn matrix(&mut self, m: &Affine) {
         self.align();
         let [a, b, c, d, e, f] = m.m;
-        // SWF ScaleX=a, ScaleY=d, RotateSkew0=c, RotateSkew1=b; translate is in twips.
+        // SWF x = ScaleX*x + RotateSkew1*y, y = RotateSkew0*x + ScaleY*y, so ScaleX=a, ScaleY=d,
+        // RotateSkew0=b, RotateSkew1=c; translate is in twips.
         let (sx, sy) = (fixed(a), fixed(d));
-        let (r0, r1) = (fixed(c), fixed(b));
+        let (r0, r1) = (fixed(b), fixed(c));
         let (tx, ty) = (round_i32(e), round_i32(f));
         let has_scale = sx != 0x1_0000 || sy != 0x1_0000;
         let has_rotate = r0 != 0 || r1 != 0;
