@@ -1,0 +1,57 @@
+[2m2026-12-25T09:31:52.463509Z[0m [33m WARN[0m [2mwinit::platform_impl::linux::x11::xdisplay[0m[2m:[0m error setting XSETTINGS; Xft options won't reload automatically
+[2m2026-12-25T09:31:52.479460Z[0m [33m WARN[0m [2mwinit::platform_impl::linux::x11::util::randr[0m[2m:[0m XRandR reported that the display's 0mm in size, which is certifiably insane
+[2m2026-12-25T09:31:52.479976Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Preferred backend(s) of Open GL not available; falling back to any
+[2m2026-12-25T09:31:52.525262Z[0m [33m WARN[0m [2mruffle_desktop::gui::theme[0m[2m:[0m Unable to read system theme: Portal request failed: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files
+[2m2026-12-25T09:31:52.531005Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [SansSerif] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531041Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK"), Name("Source Han Sans"), Name("WenQuanYi Zen Hei"), Name("Arial Unicode MS")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531054Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK KR"), Name("Malgun Gothic")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531059Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK JP"), Name("MS UI Gothic")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531063Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK SC"), Name("Microsoft YaHei")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531067Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans CJK TC"), Name("Microsoft JhengHei")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531071Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans Hebrew"), Name("Tahoma")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531075Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans Arabic"), Name("Tahoma")] as Proportional: no unicode fonts found!
+[2m2026-12-25T09:31:52.531078Z[0m [33m WARN[0m [2mruffle_desktop::gui::controller[0m[2m:[0m Failed to register [Name("Noto Sans Thai"), Name("Tahoma")] as Proportional: no unicode fonts found!
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[2m2026-12-25T09:31:52.531856Z[0m [31mERROR[0m [2mruffle_desktop::player[0m[2m:[0m Unable to create audio device: Failed to get default output config
+[2m2026-12-25T09:31:52.542168Z[0m [33m WARN[0m [2mruffle_video_external::decoder::openh264[0m[2m:[0m Failed to load system OpenH264 library libopenh264.so.8: Error while loading OpenH264: libopenh264.so.8: cannot open shared object file: No such file or directory
+[2m2026-12-25T09:31:52.542223Z[0m [33m WARN[0m [2mruffle_video_external::decoder::openh264[0m[2m:[0m Failed to load system OpenH264 library libopenh264.so.2.7.0: Error while loading OpenH264: libopenh264.so.2.7.0: cannot open shared object file: No such file or directory
+[2m2026-12-25T09:31:52.542268Z[0m [33m WARN[0m [2mruffle_video_external::decoder::openh264[0m[2m:[0m Failed to load system OpenH264 library libopenh264.so: Error while loading OpenH264: libopenh264.so: cannot open shared object file: No such file or directory
+[2m2026-12-25T09:31:52.669701Z[0m [33m WARN[0m [2mruffle_desktop::dbus[0m[2m:[0m Failed to register a game with gamemode: Portal request failed: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by any .service files
+[2m2026-12-25T09:31:52.796326Z[0m [33m WARN[0m [2mruffle_frontend_utils::backends::storage[0m[2m:[0m Unable to read file "localhost/tmp/5b/level4.swf/bfdia5b": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+[2m2026-12-25T09:31:53.312313Z[0m [33m WARN[0m [2mruffle_core::avm1::globals::sound[0m[2m:[0m Sound.attachSound: Sound 'music' not found
+[2m2026-12-25T09:31:53.312336Z[0m [33m WARN[0m [2mruffle_core::avm1::globals::sound[0m[2m:[0m Sound.start: No sound is attached
+[2m2026-12-25T09:31:53.778331Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 1 menu=1 y=undefined w=undefined
+[2m2026-12-25T09:31:54.778549Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 2 menu=1 y=undefined w=undefined
+[2m2026-12-25T09:31:55.780883Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 3 menu=1 y=undefined w=undefined
+[2m2026-12-25T09:31:56.779054Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 4 menu=1 y=undefined w=undefined
+[2m2026-12-25T09:31:57.778928Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG loaded levelCount=53
+[2m2026-12-25T09:31:57.854030Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG entered level 4 menuScreen=3
+[2m2026-12-25T09:31:57.855325Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 5 menu=3 y=270 w=47.2
+[2m2026-12-25T09:31:58.325135Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG t0 y=270 vy=0 state=10 menu=4 cut=0 clip=45,270 f=2 w=52.35 a=100 vis=true cam=0,0 lc=4,-6
+[2m2026-12-25T09:31:58.823881Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 6 menu=4 y=270 w=52.35
+[2m2026-12-25T09:31:58.823947Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG t1 y=270 vy=0 state=10 menu=4 cut=0 clip=45,270 f=2 w=52.35 a=100 vis=true cam=0,0 lc=-5,-2
+[2m2026-12-25T09:31:59.342768Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG t2 y=270 vy=0 state=10 menu=4 cut=0 clip=45,270 f=2 w=52.35 a=100 vis=true cam=0,0 lc=-1,0
+[2m2026-12-25T09:31:59.832829Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 7 menu=4 y=270 w=52.35
+[2m2026-12-25T09:31:59.832881Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG t3 y=270 vy=0 state=10 menu=4 cut=0 clip=45,270 f=2 w=52.35 a=100 vis=true cam=0,0 lc=0,0
+[2m2026-12-25T09:32:00.355147Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG t4 y=270 vy=0 state=10 menu=4 cut=0 clip=45,270 f=2 w=52.35 a=100 vis=true cam=0,0 lc=0,0
+[2m2026-12-25T09:32:00.814573Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 8 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:00.814622Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG t5 y=270 vy=0 state=10 menu=4 cut=0 clip=45,270 f=2 w=52.35 a=100 vis=true cam=0,0 lc=0,0
+[2m2026-12-25T09:32:01.810680Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 9 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:02.851856Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 10 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:03.833219Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 11 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:04.799149Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 12 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:05.823755Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 13 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:06.857935Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 14 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:07.827111Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 15 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:08.794896Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 16 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:09.840693Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 17 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:10.848327Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 18 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:11.826590Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 19 menu=4 y=270 w=52.35
+[2m2026-12-25T09:32:12.816789Z[0m [32m INFO[0m [2mavm_trace[0m[2m:[0m DEBUG beat 20 menu=4 y=270 w=52.35
