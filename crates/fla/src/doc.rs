@@ -783,7 +783,16 @@ fn push_shapes(record: &shape::ShapeRecord, merge: bool, ctx: &mut Ctx, out: &mu
         return;
     };
     *ctx.edges_left = edges_left;
-    for mut s in record.shapes() {
+    for mut s in record.shapes().into_iter().map(|mut shape| {
+        if let Some(Paint::Bitmap { bitmap, repeat, matrix }) = shape.fill {
+            let found = u16::try_from(bitmap.0).ok().and_then(|item| ctx.bitmaps.get(&item)).copied();
+            if found.is_none() {
+                ctx.report.skip("fills of missing bitmaps");
+            }
+            shape.fill = found.map(|bitmap| Paint::Bitmap { bitmap, repeat, matrix });
+        }
+        shape
+    }).collect::<Vec<_>>() {
         if !spend(ctx) {
             break;
         }

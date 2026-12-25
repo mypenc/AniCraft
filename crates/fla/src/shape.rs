@@ -219,6 +219,16 @@ fn fill(r: &mut Reader, approximations: &mut Vec<&'static str>) -> Result<Option
             }
             Ok(Some(paint.with_frame(&m.mul(&Affine::scale(GRADIENT_HALF, GRADIENT_HALF)), None)))
         }
+        // Bitmap: a matrix from image pixels to twips, then the library item. The bitmap id is
+        // the item's own here; the document converter swaps in the imported bitmap's.
+        0x40..=0x43 => {
+            let mut m = r.matrix()?;
+            for v in &mut m.m[..4] {
+                *v /= 20.0;
+            }
+            let item = r.u16()?;
+            Ok(Some(Paint::Bitmap { bitmap: anicraft_doc::BitmapId(item.into()), repeat: kind == 0x40 || kind == 0x42, matrix: m }))
+        }
         other => Err(ShapeError::FillKind(other)),
     }
 }

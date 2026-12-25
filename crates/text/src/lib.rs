@@ -567,7 +567,7 @@ impl Fonts {
         let (wanted, bold, italic) = guess_family(name);
         // Without the asked font, one with the same character widths keeps lines from overflowing.
         let twin = match wanted.as_str() {
-            "Arial" | "Helvetica" => Some("Liberation Sans"),
+            w if w.starts_with("Arial") || w.starts_with("Helvetica") || w == "_sans" => Some("Liberation Sans"),
             "Times" | "Times New Roman" => Some("Liberation Serif"),
             "Courier" | "Courier New" => Some("Liberation Mono"),
             _ => None,

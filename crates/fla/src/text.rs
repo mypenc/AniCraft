@@ -142,6 +142,8 @@ pub struct Run {
 /// A decoded text record.
 #[derive(Clone, Debug)]
 pub struct TextRecord {
+    /// The instance name, empty when unnamed.
+    pub name: String,
     /// The head's offset in its stream.
     pub head: usize,
     pub selected: bool,
@@ -418,9 +420,10 @@ fn decode_in(r: &mut Reader, at: usize) -> Result<TextRecord, TextError> {
         }
     }
     // The trailer: three CStrings around fixed bytes, empty or zero in the corpus.
-    let named = !r.cstring()?.is_empty();
+    // The first trailer string is the field's instance name (`textie.text = …` needs it).
+    let name = r.cstring()?;
     let fixed: [u8; 8] = r.bytes()?;
-    let named = named | !r.cstring()?.is_empty() | !r.cstring()?.is_empty();
+    let named = !r.cstring()?.is_empty() | !r.cstring()?.is_empty();
     let tail: [u8; 3] = r.bytes()?;
     if named {
         note(&mut approximations, "text field strings (not decoded yet)");
@@ -430,6 +433,7 @@ fn decode_in(r: &mut Reader, at: usize) -> Result<TextRecord, TextError> {
     }
     let runs = merged.into_iter().map(|(units, style, _)| Run { text: String::from_utf16_lossy(&units), style }).collect();
     Ok(TextRecord {
+        name,
         head: at,
         selected: head[1] & 0x02 != 0,
         locked: head[1] & 0x04 != 0,
@@ -670,7 +674,7 @@ impl TextRecord {
             report.skip(what);
         }
         let (block, offset) = self.block(fonts, faces, report)?;
-        Some(Element { id, name: String::new(), transform: self.matrix.mul(&Affine::translate(offset.x, offset.y)), color: ColorEffect::default(), kind: ElementKind::Text(Arc::new(block)) })
+        Some(Element { id, name: self.name.chars().take(256).collect(), transform: self.matrix.mul(&Affine::translate(offset.x, offset.y)), color: ColorEffect::default(), kind: ElementKind::Text(Arc::new(block)) })
     }
 }
 
