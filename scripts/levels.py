@@ -60,19 +60,32 @@ s = find(listing)
 if not s:
     raise SystemExit("::error::no playLevel script: " + json.dumps(listing)[:600])
 frame = s.get("frame", s.get("keyframe", 3))
+# Which hidden layers freeze the game? Unhide them by symbol, one variant at a time.
+HEART = """
+_root.__h = 0;
+setInterval(function() { trace("DEBUG beat " + (++_root.__h) + " menu=" + menuScreen + " y=" + char[0].y + " w=" + levelChar.char0._width); }, 1000);
+"""
 os.makedirs("shots", exist_ok=True)
-for level in (1, 2, 4):
-    call("script.set", {"text": s["text"] + HOOK % (level - 1, level - 1), "layer": s["layer"], "frame": frame})
-    call("file.export_swf", {"path": f"{GAME}/level{level}.swf", "version": 8, "script_target": "as2"})
-    run = f'''"{BIN}" --no-gui -g gl --width 960 --height 540 {GAME}/level{level}.swf > shots/level{level}.log 2>&1 &
-p=$!; sleep 10; import -window root shots/level{level}-a.png
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do xdotool key Return; sleep 0.7; done
-sleep 4; import -window root shots/level{level}-b.png
-xdotool keydown Right; sleep 1; xdotool keyup Right; sleep 1; import -window root shots/level{level}-c.png; kill $p'''
+call("file.save_as", {"path": f"{GAME}/base.anicraft"})
+base = open(f"{GAME}/base.anicraft").read()
+for tag, names in (("char", {"char"}), ("charconv", {"char", "conveyor"}), ("all", None)):
+    doc = json.loads(base)
+    changed = []
+    for sym in doc["document"]["library"]:
+        for layer in sym.get("timeline", {}).get("layers", []):
+            if not layer.get("visible", True) and layer["kind"] != "Guide" and (names is None or sym["name"] in names):
+                layer["visible"] = True
+                changed.append(sym["name"])
+    json.dump(doc, open(f"{GAME}/{tag}.anicraft", "w"))
+    call("file.open", {"path": f"{GAME}/{tag}.anicraft"})
+    s = find(call("script.list", {}))
+    call("script.set", {"text": s["text"] + HOOK % (0, 0) + HEART, "layer": s["layer"], "frame": s.get("frame", 3)})
+    call("file.export_swf", {"path": f"{GAME}/{tag}.swf", "version": 8, "script_target": "as2"})
+    run = f'''"{BIN}" --no-gui -g gl --width 960 --height 540 {GAME}/{tag}.swf > shots/{tag}.log 2>&1 &
+p=$!; sleep 16; import -window root shots/v-{tag}.png; kill $p'''
     subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 960x540x24", "bash", "-c", run], env={**os.environ, "RUST_LOG": "warn,avm_trace=info"})
-    log = open(f"shots/level{level}.log", errors="replace").read()
-    notes = [l.split("avm_trace:")[-1].strip() for l in log.splitlines() if "DEBUG" in l or "ERROR" in l]
-    print(f"::notice::level {level}: " + " | ".join(notes[:12])[:600])
+    beats = [l.split("DEBUG ")[-1] for l in open(f"shots/{tag}.log", errors="replace") if "DEBUG beat" in l]
+    print(f"::notice::{tag}: unhid {sorted(set(changed))}; {len(beats)} beats; last: {beats[-1].strip() if beats else 'none'}")
 
 # The original game's level 1, by clicking New Game then 001, as the reference picture.
 def click(x, y):
