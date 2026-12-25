@@ -53,6 +53,8 @@ def find(v):
                 return r
 
 call("file.open", {"path": f"{GAME}/FSELA.fla"})
+os.makedirs("shots", exist_ok=True)
+call("file.save_as", {"path": os.path.abspath("shots/doc.anicraft")})
 listing = call("script.list", {})
 s = find(listing)
 if not s:
