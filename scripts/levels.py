@@ -77,7 +77,7 @@ for tag, names in (("char", {"char"}), ("charconv", {"char", "conveyor"}), ("all
                 layer["visible"] = True
                 changed.append(sym["name"])
     json.dump(doc, open(f"{GAME}/{tag}.anicraft", "w"))
-    call("file.open", {"path": f"{GAME}/{tag}.anicraft"})
+    call("file.open", {"path": f"{GAME}/{tag}.anicraft", "confirm": True})
     s = find(call("script.list", {}))
     call("script.set", {"text": s["text"] + HOOK % (0, 0) + HEART, "layer": s["layer"], "frame": s.get("frame", 3)})
     call("file.export_swf", {"path": f"{GAME}/{tag}.swf", "version": 8, "script_target": "as2"})
