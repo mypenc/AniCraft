@@ -12,6 +12,8 @@ _root.__t = setInterval(function() {
     _root.menuMovieClip.removeMovieClip();
     playLevel(%d);
     white._alpha = 100;
+    trace("DEBUG types global=" + typeof(_global.Character) + " local=" + typeof(Character) + " chars=" + charCount + " startRow=" + startLocations[currentLevel][0]);
+    trace("DEBUG char0 " + typeof(char[0]) + " id=" + char[0].id + " x=" + char[0].x + " state=" + char[0].charState + " clip=" + typeof(levelChar.char0) + " line=" + dialogueText[currentLevel][0]);
     trace("DEBUG entered level " + (currentLevel + 1) + " menuScreen=" + menuScreen);
     trace("DEBUG class=" + typeof _global.Character + " n=" + char.length + " c0=" + typeof char[0] + " x=" + char[0].x + " y=" + char[0].y + " id=" + char[0].id + " clip=" + typeof _root.levelChar.char0 + " start=" + startLocations[currentLevel][0]);
     var p = new Character(7, 1, 2); trace("DEBUG new=" + typeof p + " id=" + p.id + " x=" + p.x);
