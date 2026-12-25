@@ -900,8 +900,10 @@ fn emit_timeline(
 }
 
 fn layer_skipped(tl: &Timeline, idx: usize) -> bool {
-    // Hidden layers are published, as Flash does by default ("Include hidden layers").
-    matches!(tl.layers[idx].kind, LayerKind::Folder | LayerKind::Camera | LayerKind::Guide)
+    let l = &tl.layers[idx];
+    // TODO: Flash publishes hidden layers. Doing it here froze carykh/5b on level start, although
+    // unhiding the same layers in a saved and reopened document did not.
+    !l.visible || matches!(l.kind, LayerKind::Folder | LayerKind::Camera | LayerKind::Guide) || tl.hidden_by_folder(idx)
 }
 
 // ----- character definitions ------------------------------------------------------------------
