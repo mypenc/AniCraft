@@ -2,13 +2,7 @@
 # Screenshot the original 5b.swf and AniCraft's compile of FSELA.fla, side by side.
 set -uo pipefail
 git clone -q --depth 1 https://github.com/carykh/5b /tmp/5b
-# The corrected level file (the one in the game repo has a bad line).
-curl -sfL -A Mozilla/5.0 https://battlefromdreamisland.com/5b/levels.txt -o /tmp/levels.txt
-if echo "0df3b8a292f9c319a4e65c89a10409534a7428f08b6109eeca04eb40017b3c34  /tmp/levels.txt" | sha256sum -c --quiet; then
-  cp /tmp/levels.txt /tmp/5b/levels.txt; echo "::notice::using the corrected levels.txt"
-else
-  echo "::warning::could not fetch the corrected levels.txt (or it changed)"
-fi
+cp tests/5b/levels.txt /tmp/5b/levels.txt
 cp /tmp/5b/Character.as /tmp/5b/levels.txt ruffle/ 2>/dev/null
 target/release/anicraft-cli exec /tmp/5b/FSELA.fla file.export_swf '{"path":"/tmp/5b/ours.swf","version":8,"script_target":"as2"}' > shots-export.log 2>&1
 echo "::notice::export: $(tail -c 900 shots-export.log | tr '\n' ' ')"

@@ -12,16 +12,13 @@ _root.__t = setInterval(function() {
     _root.menuMovieClip.removeMovieClip();
     playLevel(%d);
     white._alpha = 100;
-    trace("DEBUG types global=" + typeof(_global.Character) + " local=" + typeof(Character) + " chars=" + charCount + " startRow=" + startLocations[currentLevel][0]);
-    trace("DEBUG char0 " + typeof(char[0]) + " id=" + char[0].id + " x=" + char[0].x + " state=" + char[0].charState + " clip=" + typeof(levelChar.char0) + " line=" + dialogueText[currentLevel][0]);
     trace("DEBUG entered level " + (currentLevel + 1) + " menuScreen=" + menuScreen);
-    trace("DEBUG class=" + typeof _global.Character + " n=" + char.length + " c0=" + typeof char[0] + " x=" + char[0].x + " y=" + char[0].y + " id=" + char[0].id + " clip=" + typeof _root.levelChar.char0 + " start=" + startLocations[currentLevel][0]);
     _root.__n = 0;
     _root.__w = setInterval(function() {
-        var c = _root.levelChar.char0;
-        trace("DEBUG tick menu=" + menuScreen + " y=" + char[0].y + " vy=" + char[0].vy + " cam=" + cameraY + " clip=" + c._x + "," + c._y + " vis=" + c._visible + " a=" + c._alpha + " size=" + c._width + "x" + c._height + " frame=" + c._currentframe + " body=" + typeof(c.charBody) + " legs=" + typeof(c.leg1) + " levelChar=" + _root.levelChar._x + "," + _root.levelChar._y + " d=" + c.getDepth() + " cs=" + cutScene);
+        var c = levelChar.char0;
+        trace("DEBUG t" + _root.__n + " y=" + char[0].y + " vy=" + char[0].vy + " state=" + char[0].charState + " menu=" + menuScreen + " cut=" + cutScene + " clip=" + c._x + "," + c._y + " f=" + c._currentframe + " w=" + c._width + " a=" + c._alpha + " vis=" + c._visible + " cam=" + cameraX + "," + cameraY + " lc=" + levelChar._x + "," + levelChar._y);
         if (++_root.__n > 5) clearInterval(_root.__w);
-    }, 1000);
+    }, 500);
 }, 5000);
 """
 
